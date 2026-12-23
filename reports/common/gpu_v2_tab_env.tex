@@ -1,9 +1,0 @@
-\begin{table}[t]\centering\small\caption{Execution environment and verification evidence of the evaluation run.}\label{tab:v2env}\begin{tabular}{@{}p{2.3cm}p{5.5cm}@{}}\toprule
-GPU & Tesla T4 (cc 7.5, 14{,}912 MiB, 40 SMs)\\
-Driver / toolchain & 580.82.07 / nvcc 13.0.88, g++ 13.3.0, OpenMP 4.5\\
-Host & Intel Xeon CPU @ 2.00GHz, 2 vCPUs, 2 OpenMP threads\\
-Build & \texttt{nvcc -std=c++17 -O2 -arch=sm\_75 -Xcompiler -fopenmp -Xcompiler -Wall}\\
-Host/workflow suites & 7 suites: 63 + 37 + 9 + 129 + 30 + 30 + 18 = 316 checks, 0 failed\\
-GPU suite (current repository) & 170 checks passed, 0 failed\\
-racecheck (suite at reduced sizes) & 0 hazards displayed (0 errors, 0 warnings); 170 GPU checks passed under the tool\\
-memcheck (same) & 0 errors; 170 GPU checks passed under the tool\\\bottomrule\end{tabular}\end{table}

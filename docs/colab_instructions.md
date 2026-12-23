@@ -17,4 +17,4 @@ Prep: Runtime → Change runtime type → **GPU**; upload `SkewSwitch_final.zip`
 | 13 | OpenMP scaling T=1,2 | speedup/efficiency table | Colab has ~2 vCPUs: do not extrapolate |
 | 14 | Package | downloads `skewswitch_results.zip` | – |
 ## Then
-Return `skewswitch_results.zip`. `scripts/ingest_results.sh skewswitch_results.zip` regenerates tables, figures, the results section and both PDFs; interpretation text is written afterwards against the real numbers.
+Return `skewswitch_results.zip`. `scripts/ingest_results.sh skewswitch_results.zip` unpacks the archive, regenerates the tables, figures and traceability, and re-checks the key numbers with `tests/test_v2_analysis.py`.

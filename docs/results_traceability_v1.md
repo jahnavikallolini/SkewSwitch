@@ -89,12 +89,6 @@ Raw inputs (sha256 in `results/gpu_t4_v1/SHA256SUMS.txt`): `raw/bench_core.csv`,
 | \totBoverAMin | number | 1.4 | min end-to-end ratio B/A across cells | results/gpu_t4_v1/tables/v1_A_vs_B.csv | ratio of medians |
 | \totBoverAMax | number | 3.6 | max end-to-end ratio B/A | results/gpu_t4_v1/tables/v1_A_vs_B.csv | ratio of medians |
 | \cvMaxAB | number | 60 | % max coefficient of variation of GPU strategies' total_ms in a cell | results/gpu_t4_v1/raw/bench_core.csv | max std/mean |
-| gpu_v1_tab_summary.tex | table | reports/common/gpu_v1_tab_summary.tex | Table: end-to-end medians/IQR | results/gpu_t4_v1/tables/v1_summary_by_case.csv | formatted |
-| gpu_v1_tab_speedup.tex | table | reports/common/gpu_v1_tab_speedup.tex | Table: speedups and OpenMP efficiency | results/gpu_t4_v1/tables/v1_speedup.csv | formatted |
-| gpu_v1_tab_stage.tex | table | reports/common/gpu_v1_tab_stage.tex | Table: stage times at B=1e6 | results/gpu_t4_v1/tables/v1_stage_breakdown.csv | formatted |
-| gpu_v1_tab_ab.tex | table | reports/common/gpu_v1_tab_ab.tex | Table: A vs B kernel-only and end-to-end, break-even prep budget | results/gpu_t4_v1/tables/v1_A_vs_B.csv | formatted |
-| gpu_v1_tab_oracle.tex | table | reports/common/gpu_v1_tab_oracle.tex | Table: oracle gap, selector accuracy/overhead | results/gpu_t4_v1/tables/v1_oracle_selector.csv | formatted |
-| gpu_v1_tab_env.tex | table | reports/common/gpu_v1_tab_env.tex | Table: environment and verification evidence | results/gpu_t4_v1/logs/evidence.json | parsed from notebook outputs |
 | fig_v1_throughput.png | figure | results/gpu_t4_v1/figures/fig_v1_throughput.png | Throughput | results/gpu_t4_v1/raw/bench_core.csv | batch_size / median(total_ms) / 1000 |
 | fig_v1_stage_breakdown.png | figure | results/gpu_t4_v1/figures/fig_v1_stage_breakdown.png | Stacked stage medians | results/gpu_t4_v1/raw/bench_core.csv | median of each stage column |
 | fig_v1_kernel_vs_total.png | figure | results/gpu_t4_v1/figures/fig_v1_kernel_vs_total.png | Kernel-only vs end-to-end | results/gpu_t4_v1/raw/bench_core.csv | median kernel_ms and total_ms |

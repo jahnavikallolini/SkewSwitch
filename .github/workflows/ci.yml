@@ -1,0 +1,46 @@
+# CPU-only continuous integration.
+# Builds and runs the host-side (CPU) C++ test suites and the Python workflow/analysis tests.
+# It does NOT build the CUDA code and does NOT run anything on a GPU: it provides no GPU validation.
+name: cpu-tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Show toolchain
+        run: |
+          g++ --version
+          make --version
+          python --version
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      # ubuntu-latest ships g++ with OpenMP; if it were missing, these steps fail loudly.
+      - name: C++ CPU test suites (make test_cpu)
+        run: make test_cpu
+
+      - name: Python workflow tests (make test_py; also compiles and runs tests/test_cfg_compat.cpp)
+        run: make test_py
+
+      - name: Analysis tests, T4 v1 (make test_v1)
+        run: make test_v1
+
+      - name: Analysis tests, T4 v2 (make test_v2)
+        run: make test_v2

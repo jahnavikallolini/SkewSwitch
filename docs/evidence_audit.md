@@ -1,4 +1,4 @@
-# Evidence audit (uploaded artefacts → paper)
+# Evidence audit (uploaded artefacts → analysis)
 ## 1. What was received and verified
 | Artefact | Verified facts | Stored at |
 |---|---|---|
@@ -27,7 +27,6 @@ All hashes: `results/gpu_t4_v1/SHA256SUMS.txt`. Derived numbers were recomputed 
 2. Second GPU type and a real graph dataset (RQ6).
 3. Kernel C, hybrid, cost-model results (RQ3, RQ4) and a 3-kernel oracle.
 4. Causal explanations that were left as hypotheses: why same-address atomics were cheap on the T4; why relocation grows with log size (by inspection only); grouping-vs-parallelism split in the OpenMP result.
-5. Author names, affiliations, target conference, confirmation that `llncs` matches the course's Springer template.
 
 ---
 # UPDATE 2 — full evaluation of the current repository (returned `skewswitch_results.zip`)
@@ -51,4 +50,3 @@ R1–R8, R10, R11: **executed** (insert-only and 60%-insert; train → calibrate
 3. Repetition across Colab sessions; hosts with >2 vCPUs; batch sizes beyond 1e4–1e6.
 4. Profiling to explain mechanisms stated only as hypotheses (same-address atomic cost, stream overlap, Kernel C whole-batch slowness).
 5. Implementation remedies suggested by the cost structure (GPU-side grouping/features, amortised log capacity) — not implemented.
-6. Authors/affiliations/target conference; confirm `llncs` equals the course's Springer template.

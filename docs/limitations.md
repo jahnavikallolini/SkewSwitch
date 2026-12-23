@@ -5,4 +5,4 @@
 * Sanitizers: racecheck covers shared memory (Kernel C only); no tool detects global-memory races; sanitizer runs at reduced sizes.
 * No hardware counters; mechanism explanations are hypotheses.
 * GPU BFS validates updates on a compacted CSR, not delta-aware queries; PageRank not implemented.
-* Literature: 10 verified in-window papers, two with incomplete author lists, three arXiv-only; novelty statement based on a limited search.
+* Related work: the literature survey is not part of this repository; any novelty statement rests on a limited literature search.

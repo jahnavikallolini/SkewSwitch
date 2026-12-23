@@ -6,8 +6,11 @@ BUILD    := build
 TESTS := test_graph_updates test_skew_detector test_selectors test_delta_log test_workloads
 test_cpu: $(addprefix $(BUILD)/,$(TESTS))
 	@for t in $(TESTS); do echo "=== $$t ==="; OMP_NUM_THREADS=4 ./$(BUILD)/$$t || exit 1; done
-$(BUILD)/%: tests/%.cpp $(CORE) include/*.hpp tests/check.hpp
+$(BUILD)/%: tests/%.cpp $(CORE) include/*.hpp tests/check.hpp | $(BUILD)
 	$(CXX) $(CXXFLAGS) $< $(CORE) -o $@
+# build/ is untracked; create it on demand (order-only prerequisite of every rule that writes into it)
+$(BUILD):
+	mkdir -p $@
 clean:
 	rm -rf $(BUILD)/*
 
@@ -18,7 +21,7 @@ NVFLAGS  ?= -std=c++17 -O2 $(ARCH) -Iinclude -Isrc -Xcompiler -fopenmp -Xcompile
 CUSRC    := src/cuda_thread.cu src/cuda_warp.cu src/cuda_block.cu src/gpu_graph.cu
 .PHONY: gpu
 gpu: $(BUILD)/skewswitch
-$(BUILD)/skewswitch: src/main.cpp $(CORE) $(CUSRC) include/*.hpp src/cuda_kernels.cuh
+$(BUILD)/skewswitch: src/main.cpp $(CORE) $(CUSRC) include/*.hpp src/cuda_kernels.cuh | $(BUILD)
 	$(NVCC) $(NVFLAGS) src/main.cpp $(CORE) $(CUSRC) -o $@
 
 .PHONY: test_py test_all
