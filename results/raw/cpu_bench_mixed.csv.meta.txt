@@ -1,0 +1,6 @@
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz | hardware_concurrency=1
+compiler g++ 12.4.0 C++201703 OpenMP 201511
+omp threads max=1 using=1
+GPU: NOT AVAILABLE (CUDA driver version is insufficient for CUDA runtime version)
+command=cpubench n=100000 m=800000 reps=5 nbatches=4 insf=0.6 seed=12345
+NOTE: CPU-only timings of host-side stages; no GPU involved. cpu_omp with threads>available cores is oversubscribed.

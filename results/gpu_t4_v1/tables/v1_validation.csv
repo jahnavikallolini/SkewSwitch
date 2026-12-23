@@ -1,0 +1,18 @@
+check,expected,observed,passed
+rows,1200,1200,True
+no missing values,0,0,True
+single GPU,Tesla T4,Tesla T4,True
+cells (workload x batch size),12,12,True
+strategies,"['cpu_omp', 'cpu_seq', 'rule', 'thread', 'warp']","['cpu_omp', 'cpu_seq', 'rule', 'thread', 'warp']",True
+trials 0..4,"[0, 1, 2, 3, 4]","[0, 1, 2, 3, 4]",True
+batch_idx 0..3,"[0, 1, 2, 3]","[0, 1, 2, 3]",True
+observations per cell and strategy (5 trials x 4 batches),20,20,True
+"no duplicate (cell,trial,batch,strategy)",0,0,True
+total_ms >= kernel_ms everywhere,0,0,True
+selector_ms > 0 only for strategy 'rule',True,True,True
+'chosen' set only for rule,True,True,True
+"single graph (n, m)",100000/799963,100000/799963,True
+threads == 2 (matches notebook),2,2,True
+insert-only (insert_fraction = 1),1.0,1.0,True
+GPU name matches notebook,Tesla T4,Tesla T4,True
+"n,m match notebook bench log",100000/799963,100000/799963,True

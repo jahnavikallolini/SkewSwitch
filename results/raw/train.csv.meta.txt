@@ -1,0 +1,7 @@
+cpu: Intel(R) Xeon(R) CPU @ 2.00GHz | hardware_concurrency=2
+compiler g++ 13.3.0 C++201703 OpenMP 201511
+omp threads max=2 using=2
+GPU: Tesla T4 | cc 7.5 | 14912 MiB | 40 SMs | CUDA runtime 13000 | driver 13000
+grid=train graph_seed=1 seed=1000 reps=3 nbatches=4 insf=1 n=100000 m=800000
+thresholds= trained_on=
+model= trained_on=

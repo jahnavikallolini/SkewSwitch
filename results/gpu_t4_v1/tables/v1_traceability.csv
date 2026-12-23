@@ -1,0 +1,97 @@
+id,kind,value,description,source,calculation,script
+v1_validation.csv,table,results/gpu_t4_v1/tables/v1_validation.csv,Data integrity checks,results/gpu_t4_v1/raw/bench_core.csv,see script section 0,scripts/analyze_v1_core.py
+v1_summary_by_case.csv,table,results/gpu_t4_v1/tables/v1_summary_by_case.csv,Per-cell median/IQR/min/max/throughput,results/gpu_t4_v1/raw/bench_core.csv,"grouped by workload, batch size, strategy over 20 batches",scripts/analyze_v1_core.py
+v1_speedup.csv,table,results/gpu_t4_v1/tables/v1_speedup.csv,Speedups as ratio of medians with paired bootstrap 95% CI; OpenMP efficiency = speedup/2,results/gpu_t4_v1/raw/bench_core.csv,"boot_ratio over paired (trial,batch) observations",scripts/analyze_v1_core.py
+v1_stage_breakdown.csv,table,results/gpu_t4_v1/tables/v1_stage_breakdown.csv,Median stage times and median per-batch shares,results/gpu_t4_v1/raw/bench_core.csv,other = total - (prep+reserve+h2d+kernel+selector),scripts/analyze_v1_core.py
+v1_A_vs_B.csv,table,results/gpu_t4_v1/tables/v1_A_vs_B.csv,Kernel-only vs end-to-end A vs B; B's break-even host-prep budget,results/gpu_t4_v1/raw/bench_core.csv,prep_budget = median(total_A) - (median(total_B) - median(prep_B)); required speedup = prep_B / budget,scripts/analyze_v1_core.py
+v1_oracle_selector.csv,table,results/gpu_t4_v1/tables/v1_oracle_selector.csv,"Gap to the offline {A,B} oracle, default-threshold selector accuracy and overhead",results/gpu_t4_v1/raw/bench_core.csv,"oracle = per-batch min(total_A,total_B); see script section 5",scripts/analyze_v1_core.py
+v1_reserve_by_batch_idx.csv,table,results/gpu_t4_v1/tables/v1_reserve_by_batch_idx.csv,Median reserve/relocation time by batch index,results/gpu_t4_v1/raw/bench_core.csv,median reserve_ms,scripts/analyze_v1_core.py
+v1_features.csv,table,results/gpu_t4_v1/tables/v1_features.csv,Median skew features per cell,results/gpu_t4_v1/raw/bench_core.csv,median over 20 batches,scripts/analyze_v1_core.py
+\gpuName,number,Tesla T4,GPU model,logs/evidence.json (notebook cell 0 output),parsed,scripts/analyze_v1_core.py
+\gpuCC,number,7.5,compute capability,evidence.json,parsed,scripts/analyze_v1_core.py
+\gpuMem,number,"14{,}912",usable device memory [MiB] (device query),evidence.json (GPU: line),parsed,scripts/analyze_v1_core.py
+\gpuSMs,number,40,streaming multiprocessors,evidence.json,parsed,scripts/analyze_v1_core.py
+\gpuDriver,number,580.82.07,driver version,evidence.json (nvidia-smi),parsed,scripts/analyze_v1_core.py
+\gpuNvcc,number,13.0.88,nvcc version,evidence.json,parsed,scripts/analyze_v1_core.py
+\gpuGxx,number,13.3.0,g++ version,evidence.json,parsed,scripts/analyze_v1_core.py
+\gpuCpu,number,Intel Xeon CPU @ 2.00GHz,host CPU,evidence.json,parsed,scripts/analyze_v1_core.py
+\gpuVcpus,number,2,host vCPUs,evidence.json,parsed,scripts/analyze_v1_core.py
+\gpuOmp,number,201511,_OPENMP value,evidence.json,parsed,scripts/analyze_v1_core.py
+\gpuSrcSha,number,8529a224f1c1,first 12 hex of sha256 of the source ZIP that was compiled and run,results/gpu_t4_v1/SHA256SUMS.txt,sha256sum,scripts/analyze_v1_core.py
+\cpuTestsTotal,number,109,CPU checks passed in the Colab run (63+37+9),evidence.json,sum of RESULT lines of cell 2,scripts/analyze_v1_core.py
+\gpuChecks,number,44,GPU checks passed (early suite),evidence.json,RESULT line of cell 4,scripts/analyze_v1_core.py
+\racecheckSummary,number,"0 hazards displayed (0 errors, 0 warnings)",racecheck summary line,evidence.json,parsed,scripts/analyze_v1_core.py
+\memcheckSummary,number,0 errors,memcheck summary line,evidence.json,parsed,scripts/analyze_v1_core.py
+\nRows,number,"1{,}200",benchmark rows,results/gpu_t4_v1/raw/bench_core.csv,len,scripts/analyze_v1_core.py
+\nObs,number,20,observations per cell and strategy,results/gpu_t4_v1/raw/bench_core.csv,5 trials x 4 batches (validated),scripts/analyze_v1_core.py
+\aBestCells,number,12,"cells (of 12) where Kernel A has the lowest median end-to-end time among A, B, selector",results/gpu_t4_v1/tables/v1_summary_by_case.csv,argmin of median_ms over thread/warp/rule,scripts/analyze_v1_core.py
+\aFasterShare,number,97.9,% of 240 paired batches where A is faster than B end-to-end,results/gpu_t4_v1/raw/bench_core.csv,"mean(total_A < total_B) paired by (cell,trial,batch)",scripts/analyze_v1_core.py
+\aFasterN,number,235,batches (of 240) where A is faster than B,results/gpu_t4_v1/raw/bench_core.csv,count,scripts/analyze_v1_core.py
+\gapAMean,number,1.13,"% mean gap of always-A to the {A,B} oracle",results/gpu_t4_v1/raw/bench_core.csv,mean(total_A/oracle-1),scripts/analyze_v1_core.py
+\gapAMedian,number,0.00,% median gap of always-A,results/gpu_t4_v1/raw/bench_core.csv,median,scripts/analyze_v1_core.py
+\gapBMedian,number,112,% median gap of always-B,results/gpu_t4_v1/raw/bench_core.csv,median,scripts/analyze_v1_core.py
+\gapBMean,number,137,% mean gap of always-B,results/gpu_t4_v1/raw/bench_core.csv,mean,scripts/analyze_v1_core.py
+\gapACellMeanMax,number,5.95,"% max over cells of the mean gap of always-A to the {A,B} oracle (per-cell headroom of adaptation over always-A)",results/gpu_t4_v1/raw/bench_core.csv,max over cells of mean(total_A/oracle-1),scripts/analyze_v1_core.py
+\gapRuleMedian,number,148,% median gap of default-threshold selector,results/gpu_t4_v1/raw/bench_core.csv,median,scripts/analyze_v1_core.py
+\gapRuleMean,number,178,% mean gap of default-threshold selector,results/gpu_t4_v1/raw/bench_core.csv,mean,scripts/analyze_v1_core.py
+\ruleAcc,number,17.1,"% selection accuracy of default-threshold selector vs {A,B} oracle",results/gpu_t4_v1/raw/bench_core.csv,"mean(chosen == argmin(A,B))",scripts/analyze_v1_core.py
+\ruleCorrectN,number,41,batches (of 240) where the selector matched the oracle,results/gpu_t4_v1/raw/bench_core.csv,count,scripts/analyze_v1_core.py
+\ruleChoseA,number,40,batches where the selector chose A,results/gpu_t4_v1/raw/bench_core.csv,count,scripts/analyze_v1_core.py
+\ruleChoseB,number,200,batches where the selector chose B,results/gpu_t4_v1/raw/bench_core.csv,count,scripts/analyze_v1_core.py
+\nearTieShare,number,0.8,% of batches where A and B are within 5% of each other,results/gpu_t4_v1/raw/bench_core.csv,"max(A,B)/min(A,B)-1 < 0.05",scripts/analyze_v1_core.py
+\selMin,number,0.37,min over cells of median selector time [ms],results/gpu_t4_v1/tables/v1_oracle_selector.csv,min,scripts/analyze_v1_core.py
+\selMax,number,5.85,max over cells of median selector time [ms],results/gpu_t4_v1/tables/v1_oracle_selector.csv,max,scripts/analyze_v1_core.py
+\selShareMin,number,13,% min selector share of selector-strategy total,results/gpu_t4_v1/tables/v1_oracle_selector.csv,min of per-cell median(selector/total),scripts/analyze_v1_core.py
+\selShareMax,number,60,% max selector share,results/gpu_t4_v1/tables/v1_oracle_selector.csv,max,scripts/analyze_v1_core.py
+\selOverAMin,number,34,% min selector time relative to Kernel A end-to-end time,results/gpu_t4_v1/tables/v1_oracle_selector.csv,min of median(selector/total_A),scripts/analyze_v1_core.py
+\selOverAMax,number,118,% max,results/gpu_t4_v1/tables/v1_oracle_selector.csv,max,scripts/analyze_v1_core.py
+\relocShare,number,100,% of GPU batches (720) that triggered log relocation,results/gpu_t4_v1/raw/bench_core.csv,mean(relocated) over thread/warp/rule rows,scripts/analyze_v1_core.py
+\relocN,number,720,GPU batches with relocation,results/gpu_t4_v1/raw/bench_core.csv,sum(relocated),scripts/analyze_v1_core.py
+\resShareMin,number,21,% min reserve/relocation share of Kernel A total (ratio of cell medians),results/gpu_t4_v1/tables/v1_stage_breakdown.csv,reserve_ms/total_ms,scripts/analyze_v1_core.py
+\resShareMax,number,74,% max,results/gpu_t4_v1/tables/v1_stage_breakdown.csv,max,scripts/analyze_v1_core.py
+\resIdxZero,number,1.29,"median reserve ms of Kernel A at B=1e6, batch 0",results/gpu_t4_v1/tables/v1_reserve_by_batch_idx.csv,median,scripts/analyze_v1_core.py
+\resIdxThree,number,2.76,"median reserve ms of Kernel A at B=1e6, batch 3",results/gpu_t4_v1/tables/v1_reserve_by_batch_idx.csv,median,scripts/analyze_v1_core.py
+\spdASeqMin,number,1.4,min speedup of thread over CPU seq. across cells,results/gpu_t4_v1/tables/v1_speedup.csv,ratio of medians,scripts/analyze_v1_core.py
+\spdASeqMax,number,85.3,max speedup of thread over CPU seq. across cells,results/gpu_t4_v1/tables/v1_speedup.csv,ratio of medians,scripts/analyze_v1_core.py
+\spdBSeqMin,number,0.9,min speedup of warp over CPU seq. across cells,results/gpu_t4_v1/tables/v1_speedup.csv,ratio of medians,scripts/analyze_v1_core.py
+\spdBSeqMax,number,28.2,max speedup of warp over CPU seq. across cells,results/gpu_t4_v1/tables/v1_speedup.csv,ratio of medians,scripts/analyze_v1_core.py
+\spdSelSeqMin,number,0.6,min speedup of rule over CPU seq. across cells,results/gpu_t4_v1/tables/v1_speedup.csv,ratio of medians,scripts/analyze_v1_core.py
+\spdSelSeqMax,number,25.3,max speedup of rule over CPU seq. across cells,results/gpu_t4_v1/tables/v1_speedup.csv,ratio of medians,scripts/analyze_v1_core.py
+\spdASeqSmallMin,number,1.4,min A-over-seq speedup at B=1e4,results/gpu_t4_v1/tables/v1_speedup.csv,min,scripts/analyze_v1_core.py
+\spdASeqSmallMax,number,1.6,max at B=1e4,results/gpu_t4_v1/tables/v1_speedup.csv,max,scripts/analyze_v1_core.py
+\spdASeqBigMin,number,14.8,min A-over-seq speedup at B=1e6,results/gpu_t4_v1/tables/v1_speedup.csv,min,scripts/analyze_v1_core.py
+\spdASeqBigMax,number,85.3,max at B=1e6,results/gpu_t4_v1/tables/v1_speedup.csv,max,scripts/analyze_v1_core.py
+\ompMin,number,0.96,min OpenMP(T=2) speedup over CPU seq.,results/gpu_t4_v1/tables/v1_speedup.csv,ratio of medians,scripts/analyze_v1_core.py
+\ompMax,number,2.00,max OpenMP(T=2) speedup,results/gpu_t4_v1/tables/v1_speedup.csv,ratio of medians,scripts/analyze_v1_core.py
+\ompEffMin,number,0.48,min efficiency (speedup/2),results/gpu_t4_v1/tables/v1_speedup.csv,speedup/2,scripts/analyze_v1_core.py
+\ompEffMax,number,1.00,max efficiency,results/gpu_t4_v1/tables/v1_speedup.csv,speedup/2,scripts/analyze_v1_core.py
+\ompSlowerCells,number,1,cells where OpenMP is slower than sequential,results/gpu_t4_v1/tables/v1_speedup.csv,count(speedup<1),scripts/analyze_v1_core.py
+\kAUni,number,1.44,"Kernel A kernel-only ms, uniform B=1e6",results/gpu_t4_v1/tables/v1_A_vs_B.csv,median kernel_ms,scripts/analyze_v1_core.py
+\kBUni,number,0.32,"Kernel B kernel-only ms, uniform B=1e6",results/gpu_t4_v1/tables/v1_A_vs_B.csv,median kernel_ms,scripts/analyze_v1_core.py
+\tAUni,number,9.6,"Kernel A end-to-end ms, uniform B=1e6",results/gpu_t4_v1/tables/v1_A_vs_B.csv,median total_ms,scripts/analyze_v1_core.py
+\tBUni,number,34.2,"Kernel B end-to-end ms, uniform B=1e6",results/gpu_t4_v1/tables/v1_A_vs_B.csv,median total_ms,scripts/analyze_v1_core.py
+\pBUni,number,28.1,"Kernel B host prep ms, uniform B=1e6",results/gpu_t4_v1/tables/v1_A_vs_B.csv,median prep_ms,scripts/analyze_v1_core.py
+\kAHot,number,0.57,"Kernel A kernel-only ms, hotspot B=1e6",results/gpu_t4_v1/tables/v1_A_vs_B.csv,median kernel_ms,scripts/analyze_v1_core.py
+\kBHot,number,1.61,"Kernel B kernel-only ms, hotspot B=1e6",results/gpu_t4_v1/tables/v1_A_vs_B.csv,median kernel_ms,scripts/analyze_v1_core.py
+\tAHot,number,9.0,"Kernel A end-to-end ms, hotspot B=1e6",results/gpu_t4_v1/tables/v1_A_vs_B.csv,median total_ms,scripts/analyze_v1_core.py
+\tBHot,number,27.1,"Kernel B end-to-end ms, hotspot B=1e6",results/gpu_t4_v1/tables/v1_A_vs_B.csv,median total_ms,scripts/analyze_v1_core.py
+\pBHot,number,19.0,"Kernel B host prep ms, hotspot B=1e6",results/gpu_t4_v1/tables/v1_A_vs_B.csv,median prep_ms,scripts/analyze_v1_core.py
+\kBFasterCells,number,1,cells (of 12) where Kernel B's kernel-only time is lower than A's,results/gpu_t4_v1/tables/v1_A_vs_B.csv,count(kernel_B<kernel_A),scripts/analyze_v1_core.py
+\prepShareBMin,number,34,% min share of host prep in Kernel B total,results/gpu_t4_v1/tables/v1_A_vs_B.csv,min per-cell median(prep/total),scripts/analyze_v1_core.py
+\prepShareBMax,number,83,% max,results/gpu_t4_v1/tables/v1_A_vs_B.csv,max,scripts/analyze_v1_core.py
+\reqPrepMin,number,8.2,min required host-prep speedup for B to tie A at B=1e6,results/gpu_t4_v1/tables/v1_A_vs_B.csv,prep_B/prep_budget,scripts/analyze_v1_core.py
+\reqPrepMax,number,23.3,max required host-prep speedup at B=1e6,results/gpu_t4_v1/tables/v1_A_vs_B.csv,prep_B/prep_budget,scripts/analyze_v1_core.py
+\totBoverAMin,number,1.4,min end-to-end ratio B/A across cells,results/gpu_t4_v1/tables/v1_A_vs_B.csv,ratio of medians,scripts/analyze_v1_core.py
+\totBoverAMax,number,3.6,max end-to-end ratio B/A,results/gpu_t4_v1/tables/v1_A_vs_B.csv,ratio of medians,scripts/analyze_v1_core.py
+\cvMaxAB,number,60,% max coefficient of variation of GPU strategies' total_ms in a cell,results/gpu_t4_v1/raw/bench_core.csv,max std/mean,scripts/analyze_v1_core.py
+gpu_v1_tab_summary.tex,table,reports/common/gpu_v1_tab_summary.tex,Table: end-to-end medians/IQR,results/gpu_t4_v1/tables/v1_summary_by_case.csv,formatted,scripts/analyze_v1_core.py
+gpu_v1_tab_speedup.tex,table,reports/common/gpu_v1_tab_speedup.tex,Table: speedups and OpenMP efficiency,results/gpu_t4_v1/tables/v1_speedup.csv,formatted,scripts/analyze_v1_core.py
+gpu_v1_tab_stage.tex,table,reports/common/gpu_v1_tab_stage.tex,Table: stage times at B=1e6,results/gpu_t4_v1/tables/v1_stage_breakdown.csv,formatted,scripts/analyze_v1_core.py
+gpu_v1_tab_ab.tex,table,reports/common/gpu_v1_tab_ab.tex,"Table: A vs B kernel-only and end-to-end, break-even prep budget",results/gpu_t4_v1/tables/v1_A_vs_B.csv,formatted,scripts/analyze_v1_core.py
+gpu_v1_tab_oracle.tex,table,reports/common/gpu_v1_tab_oracle.tex,"Table: oracle gap, selector accuracy/overhead",results/gpu_t4_v1/tables/v1_oracle_selector.csv,formatted,scripts/analyze_v1_core.py
+gpu_v1_tab_env.tex,table,reports/common/gpu_v1_tab_env.tex,Table: environment and verification evidence,results/gpu_t4_v1/logs/evidence.json,parsed from notebook outputs,scripts/analyze_v1_core.py
+fig_v1_throughput.png,figure,results/gpu_t4_v1/figures/fig_v1_throughput.png,Throughput,results/gpu_t4_v1/raw/bench_core.csv,batch_size / median(total_ms) / 1000,scripts/analyze_v1_core.py
+fig_v1_stage_breakdown.png,figure,results/gpu_t4_v1/figures/fig_v1_stage_breakdown.png,Stacked stage medians,results/gpu_t4_v1/raw/bench_core.csv,median of each stage column,scripts/analyze_v1_core.py
+fig_v1_kernel_vs_total.png,figure,results/gpu_t4_v1/figures/fig_v1_kernel_vs_total.png,Kernel-only vs end-to-end,results/gpu_t4_v1/raw/bench_core.csv,median kernel_ms and total_ms,scripts/analyze_v1_core.py
+fig_v1_oracle_gap.png,figure,results/gpu_t4_v1/figures/fig_v1_oracle_gap.png,Oracle gap,results/gpu_t4_v1/raw/bench_core.csv,median(total/oracle-1),scripts/analyze_v1_core.py
+fig_v1_speedup.png,figure,results/gpu_t4_v1/figures/fig_v1_speedup.png,Speedups with CI,results/gpu_t4_v1/raw/bench_core.csv,boot_ratio,scripts/analyze_v1_core.py

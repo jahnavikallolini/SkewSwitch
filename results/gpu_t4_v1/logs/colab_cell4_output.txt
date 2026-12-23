@@ -1,0 +1,5 @@
+compiler: g++ 13.3.0, C++ standard 201703, OpenMP 201511
+omp threads (max) = 2, using 2
+GPU: Tesla T4 | cc 7.5 | 14912 MiB | 40 SMs | CUDA runtime 13000 | driver 13000
+
+RESULT: 44 GPU checks passed, 0 failed

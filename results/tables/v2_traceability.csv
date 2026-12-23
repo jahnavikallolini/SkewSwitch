@@ -1,0 +1,152 @@
+id,kind,value,description,source,calculation,script
+v2_validation.csv,table,results/tables/v2_validation.csv,integrity checks,results/raw/*.csv,script section integrity,scripts/analyze_v2_eval.py
+v2_summary_by_cell.csv,table,results/tables/v2_summary_by_cell.csv,median/IQR per cell and strategy,results/raw/eval.csv,grouped medians,scripts/analyze_v2_eval.py
+v2_oracle_selector.csv,table,results/tables/v2_oracle_selector.csv,"oracle gap, accuracy, selector time",results/raw/eval.csv,"oracle=min(A,B,C) per batch; gap=total/oracle-1",scripts/analyze_v2_eval.py
+v2_stage_breakdown.csv,table,results/tables/v2_stage_breakdown.csv,pooled median stage times per strategy and batch size,results/raw/eval.csv,median over all 18 cases x 20 batches,scripts/analyze_v2_eval.py
+v2_breakeven.csv,table,results/tables/v2_breakeven.csv,cells where a strategy beats the train-chosen default kernel,"results/raw/eval.csv, train.csv",median totals per cell; default=argmin mean total on TRAIN,scripts/analyze_v2_eval.py
+v2_speedup_vs_cpu.csv,table,results/tables/v2_speedup_vs_cpu.csv,speedups with paired bootstrap CI,results/raw/eval.csv,ratio of medians,scripts/analyze_v2_eval.py
+v2_hybrid_composition.csv,table,results/tables/v2_hybrid_composition.csv,share of updates per class under calibrated hybrid,results/raw/eval.csv,median n_cold/n_warm/n_hot over 20 batches / batch size,scripts/analyze_v2_eval.py
+v2_insert_vs_mixed.csv,table,results/tables/v2_insert_vs_mixed.csv,headline metrics for both streams,"results/raw/eval.csv, eval_mixed.csv",same definitions,scripts/analyze_v2_eval.py
+v2_openmp.csv,table,results/tables/v2_openmp.csv,"OpenMP speedups/efficiency (T=1,2)","results/raw/omp_t1.csv, omp_t2.csv",see docstring,scripts/analyze_v2_eval.py
+\vGpu,number,Tesla T4,GPU,results/raw/eval.csv.meta.txt,parsed,scripts/analyze_v2_eval.py
+\vCC,number,7.5,compute capability,eval meta,parsed,scripts/analyze_v2_eval.py
+\vMem,number,"14{,}912",MiB,eval meta,parsed,scripts/analyze_v2_eval.py
+\vSMs,number,40,SMs,eval meta,parsed,scripts/analyze_v2_eval.py
+\vDrv,number,580.82.07,driver,results/raw/hardware_gpu_host.txt,parsed,scripts/analyze_v2_eval.py
+\vNvcc,number,13.0.88,nvcc,hardware_gpu_host.txt,parsed,scripts/analyze_v2_eval.py
+\vGxx,number,13.3.0,g++,hardware_gpu_host.txt,parsed,scripts/analyze_v2_eval.py
+\vCpu,number,Intel Xeon CPU @ 2.00GHz,host CPU,hardware_gpu_host.txt,parsed,scripts/analyze_v2_eval.py
+\vSrcSha,number,see-below,placeholder,,,scripts/analyze_v2_eval.py
+\vCpuTests,number,316,CPU/workflow checks passed on the Colab host (7 suites),results/logs/cpu_tests.log,sum of RESULT lines,scripts/analyze_v2_eval.py
+\vCpuSuites,number,7,number of CPU/workflow suites run on the Colab host,results/logs/cpu_tests.log,count,scripts/analyze_v2_eval.py
+\vGpuChecks,number,170,GPU checks passed (current suite),results/logs/gpu_test.log,RESULT line,scripts/analyze_v2_eval.py
+\vGpuFail,number,0,GPU checks failed,results/logs/gpu_test.log,RESULT line,scripts/analyze_v2_eval.py
+\vRace,number,"0 hazards displayed (0 errors, 0 warnings)",racecheck summary,results/logs/racecheck.log,parsed,scripts/analyze_v2_eval.py
+\vMemchk,number,0 errors,memcheck summary,results/logs/memcheck.log,parsed,scripts/analyze_v2_eval.py
+\vSanChecks,number,170,GPU checks that passed while run under each sanitizer (--quick sizes),"results/logs/racecheck.log, memcheck.log",RESULT line,scripts/analyze_v2_eval.py
+\vTrainRows,number,"8{,}424",training rows,results/raw/train.csv,len,scripts/analyze_v2_eval.py
+\vEvalRows,number,"12{,}960",evaluation rows,results/raw/eval.csv,len,scripts/analyze_v2_eval.py
+\vEvalBatches,number,720,paired evaluation batches,results/raw/eval.csv,"unique (case,trial,batch)",scripts/analyze_v2_eval.py
+\vCells,number,36,evaluation cells,results/raw/eval.csv,"unique (case,batch size)",scripts/analyze_v2_eval.py
+\vAWins,number,708,batches where A is the fastest fixed kernel,results/raw/eval.csv,"argmin of {A,B,C}",scripts/analyze_v2_eval.py
+\vAWinsPct,number,98.3,% of batches A fastest,results/raw/eval.csv,mean,scripts/analyze_v2_eval.py
+\vBWins,number,9,batches B fastest,results/raw/eval.csv,count,scripts/analyze_v2_eval.py
+\vCWins,number,3,batches C fastest,results/raw/eval.csv,count,scripts/analyze_v2_eval.py
+\vHybBestPct,number,0.8,% of batches where hybrid beats the best fixed kernel,results/raw/eval.csv,mean(total_hybrid < oracle),scripts/analyze_v2_eval.py
+\vHybBestN,number,6,batches where hybrid beats the best fixed kernel,results/raw/eval.csv,count,scripts/analyze_v2_eval.py
+\vHybBeatsAPct,number,1.2,% of batches hybrid faster than A,results/raw/eval.csv,mean,scripts/analyze_v2_eval.py
+\vGapBMed,number,123,% median gap of warp to the A/B/C oracle,results/tables/v2_oracle_selector.csv,median(total/oracle-1),scripts/analyze_v2_eval.py
+\vGapCMed,number,159,% median gap of block to the A/B/C oracle,results/tables/v2_oracle_selector.csv,median(total/oracle-1),scripts/analyze_v2_eval.py
+\vGapFixedMed,number,112,% median gap of fixed_thr to the A/B/C oracle,results/tables/v2_oracle_selector.csv,median(total/oracle-1),scripts/analyze_v2_eval.py
+\vGapRuleMed,number,46,% median gap of rule to the A/B/C oracle,results/tables/v2_oracle_selector.csv,median(total/oracle-1),scripts/analyze_v2_eval.py
+\vGapModelMed,number,56,% median gap of model to the A/B/C oracle,results/tables/v2_oracle_selector.csv,median(total/oracle-1),scripts/analyze_v2_eval.py
+\vGapHybMed,number,148,% median gap of hybrid to the A/B/C oracle,results/tables/v2_oracle_selector.csv,median(total/oracle-1),scripts/analyze_v2_eval.py
+\vGapAMean,number,0.45,% mean gap of always-A,results/tables/v2_oracle_selector.csv,mean,scripts/analyze_v2_eval.py
+\vGapAMax,number,80,% max single-batch gap of always-A,results/tables/v2_oracle_selector.csv,max,scripts/analyze_v2_eval.py
+\vRuleAcc,number,98.3,% accuracy of calibrated rule,results/tables/v2_oracle_selector.csv,mean(chosen==oracle),scripts/analyze_v2_eval.py
+\vModelAcc,number,91.8,% accuracy of cost-model selector,results/tables/v2_oracle_selector.csv,mean,scripts/analyze_v2_eval.py
+\vFixedAcc,number,11.0,% accuracy of fixed-threshold selector,results/tables/v2_oracle_selector.csv,mean,scripts/analyze_v2_eval.py
+\vAlwaysAAcc,number,98.3,% accuracy of constant 'always A',results/tables/v2_oracle_selector.csv,mean(oracle==A),scripts/analyze_v2_eval.py
+\vRuleChoseA,number,720,batches where calibrated rule chose A,results/raw/eval.csv,count,scripts/analyze_v2_eval.py
+\vModelChoseA,number,667,batches model chose A,results/raw/eval.csv,count,scripts/analyze_v2_eval.py
+\vModelChoseC,number,53,batches model chose C,results/raw/eval.csv,count,scripts/analyze_v2_eval.py
+\vModelCGap,number,68,% median gap of the cost-model selector in the batches where it chose Kernel C,results/raw/eval.csv,median(total_model/oracle-1) over batches with chosen==block,scripts/analyze_v2_eval.py
+\vModelAGap,number,50,% median gap of the cost-model selector in the batches where it chose Kernel A,results/raw/eval.csv,median over batches with chosen==thread,scripts/analyze_v2_eval.py
+\vModelCCells,number,4,cells containing at least one batch where the model chose Kernel C,results/tables/v2_model_chose_C_cases.csv,count,scripts/analyze_v2_eval.py
+\vModelCBatchSize,number,"30{,}000",most common batch size among those cells,results/tables/v2_model_chose_C_cases.csv,mode,scripts/analyze_v2_eval.py
+\vModelCHot,number,4,"of those cells, how many have hot_fraction >= 0.9",results/tables/v2_model_chose_C_cases.csv,count,scripts/analyze_v2_eval.py
+v2_model_chose_C_cases.csv,table,results/tables/v2_model_chose_C_cases.csv,cells where the cost model chose Kernel C,results/raw/eval.csv,group counts,scripts/analyze_v2_eval.py
+\vSelThirty,number,0.83,median selector ms at B=30000,results/raw/eval.csv,median selector_ms of rule rows,scripts/analyze_v2_eval.py
+\vAThirty,number,1.76,median A end-to-end ms at B=30000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vSelOverAThirty,number,46,% selector time relative to A end-to-end at B=30000 (median per batch),results/raw/eval.csv,median(selector_ms/total_A),scripts/analyze_v2_eval.py
+\vResThirty,number,1.29,median reserve ms of A at B=30000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vResShareThirty,number,73,% reserve share of A at B=30000,results/tables/v2_stage_breakdown.csv,ratio of pooled medians,scripts/analyze_v2_eval.py
+\vBTotThirty,number,2.52,median warp end-to-end ms at B=30000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vBPrepThirty,number,0.96,median warp host prep ms at B=30000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vCTotThirty,number,3.63,median block end-to-end ms at B=30000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vCPrepThirty,number,1.08,median block host prep ms at B=30000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vHybTotThirty,number,2.93,median hybrid end-to-end ms at B=30000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vHybPrepThirty,number,1.46,median hybrid host prep ms at B=30000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vKAThirty,number,0.03,median A kernel-only ms at B=30000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vKCThirty,number,0.97,median C kernel-only ms at B=30000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vSelThreeHundred,number,3.46,median selector ms at B=300000,results/raw/eval.csv,median selector_ms of rule rows,scripts/analyze_v2_eval.py
+\vAThreeHundred,number,3.65,median A end-to-end ms at B=300000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vSelOverAThreeHundred,number,95,% selector time relative to A end-to-end at B=300000 (median per batch),results/raw/eval.csv,median(selector_ms/total_A),scripts/analyze_v2_eval.py
+\vResThreeHundred,number,1.57,median reserve ms of A at B=300000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vResShareThreeHundred,number,43,% reserve share of A at B=300000,results/tables/v2_stage_breakdown.csv,ratio of pooled medians,scripts/analyze_v2_eval.py
+\vBTotThreeHundred,number,9.81,median warp end-to-end ms at B=300000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vBPrepThreeHundred,number,6.76,median warp host prep ms at B=300000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vCTotThreeHundred,number,15.80,median block end-to-end ms at B=300000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vCPrepThreeHundred,number,7.22,median block host prep ms at B=300000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vHybTotThreeHundred,number,14.05,median hybrid end-to-end ms at B=300000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vHybPrepThreeHundred,number,10.96,median hybrid host prep ms at B=300000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vKAThreeHundred,number,0.18,median A kernel-only ms at B=300000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vKCThreeHundred,number,6.18,median C kernel-only ms at B=300000,results/tables/v2_stage_breakdown.csv,pooled median,scripts/analyze_v2_eval.py
+\vReloc,number,100,% of GPU batches with log relocation (all GPU strategies),results/raw/eval.csv,mean(relocated),scripts/analyze_v2_eval.py
+\vKernelMismatch,number,9,cells (of 36) where the kernel-only fastest of A/B/C differs from the end-to-end fastest,results/raw/eval.csv,argmin median kernel_ms vs argmin median total_ms,scripts/analyze_v2_eval.py
+\vKBFaster,number,9,cells where B's kernel-only median is below A's,results/raw/eval.csv,count,scripts/analyze_v2_eval.py
+\vKCFaster,number,0,cells where C's kernel-only median is below A's,results/raw/eval.csv,count,scripts/analyze_v2_eval.py
+\vBenefAdaptive,number,0,cells (of 4x36) where an adaptive/hybrid strategy beats the train-chosen default kernel,results/tables/v2_breakeven.csv,sum(beneficial),scripts/analyze_v2_eval.py
+\vDefaultKernel,number,Kernel A,default kernel chosen on training data,results/raw/train.csv,argmin mean total_ms,scripts/analyze_v2_eval.py
+\vBenefB,number,0,cells where B beats default,results/tables/v2_breakeven.csv,sum,scripts/analyze_v2_eval.py
+\vBenefC,number,0,cells where C beats default,results/tables/v2_breakeven.csv,sum,scripts/analyze_v2_eval.py
+\vSpdASeqMinThirty,number,1.9,min speedup at B=3e4,results/tables/v2_speedup_vs_cpu.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vSpdASeqMaxThirty,number,8.8,max at 3e4,results/tables/v2_speedup_vs_cpu.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vSpdASeqMinThreeHundred,number,10.0,min at 3e5,results/tables/v2_speedup_vs_cpu.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vSpdASeqMaxThreeHundred,number,68.6,max at 3e5,results/tables/v2_speedup_vs_cpu.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vSpdAOmpMinThirty,number,1.4,min speedup at B=3e4,results/tables/v2_speedup_vs_cpu.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vSpdAOmpMaxThirty,number,7.7,max at 3e4,results/tables/v2_speedup_vs_cpu.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vSpdAOmpMinThreeHundred,number,6.4,min at 3e5,results/tables/v2_speedup_vs_cpu.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vSpdAOmpMaxThreeHundred,number,63.3,max at 3e5,results/tables/v2_speedup_vs_cpu.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vCMmapeMin,number,20,% min held-out MAPE across kernels,results/tables/cost_model_error.csv,min,scripts/analyze_v2_eval.py
+\vCMmapeMax,number,53,% max held-out MAPE,results/tables/cost_model_error.csv,max,scripts/analyze_v2_eval.py
+\vCMlogMin,number,11,% min median abs log error,results/tables/cost_model_error.csv,min,scripts/analyze_v2_eval.py
+\vCMlogMax,number,11,% max median abs log error,results/tables/cost_model_error.csv,max,scripts/analyze_v2_eval.py
+\vCVMin,number,13,% min leave-one-case-out CV abs log error,results/processed/calibration_report.json,min,scripts/analyze_v2_eval.py
+\vCVMax,number,19,% max CV error,results/processed/calibration_report.json,max,scripts/analyze_v2_eval.py
+\vBaseDegStd,number,0.0033,std of ln(1+mean base degree) over training rows (feature is nearly constant),results/raw/train.csv,std,scripts/analyze_v2_eval.py
+\vTrainCases,number,54,training (case x size) groups,results/processed/calibration_report.json,n_cases,scripts/analyze_v2_eval.py
+\vTrainObs,number,648,training batch observations,results/processed/calibration_report.json,n_batch_observations,scripts/analyze_v2_eval.py
+\vRegretTrain,number,0.99,% mean train regret of calibrated rule,results/processed/calibration_report.json,rule.mean_regret_train,scripts/analyze_v2_eval.py
+\vHybBestCfg,number,hybrid\_w64\_b8192,hybrid thresholds chosen on training data,results/processed/calibration_report.json,hybrid.best,scripts/analyze_v2_eval.py
+\vHybTrainRatio,number,3.00,training mean total/oracle of chosen hybrid,results/processed/calibration_report.json,hybrid.mean_total_over_oracle,scripts/analyze_v2_eval.py
+\vHotCases,number,7,evaluation cells with a non-empty hot class,results/tables/v2_hybrid_composition.csv,count,scripts/analyze_v2_eval.py
+\vWarmCases,number,24,cells with a non-empty warm class,results/tables/v2_hybrid_composition.csv,count,scripts/analyze_v2_eval.py
+\vColdOnlyCases,number,8,cells where hybrid put everything in the cold class,results/tables/v2_hybrid_composition.csv,count,scripts/analyze_v2_eval.py
+\vAWinsPct,number,98.3,% A fastest (insert-only),results/tables/v2_insert_vs_mixed.csv,mean,scripts/analyze_v2_eval.py
+\vHybPct,number,0.8,% hybrid beats best fixed,results/tables/v2_insert_vs_mixed.csv,mean,scripts/analyze_v2_eval.py
+\vRuleAcc,number,98.3,% rule accuracy,results/tables/v2_insert_vs_mixed.csv,mean,scripts/analyze_v2_eval.py
+\vModelAcc,number,91.8,% model accuracy,results/tables/v2_insert_vs_mixed.csv,mean,scripts/analyze_v2_eval.py
+\vGapRule,number,46,% median gap rule,results/tables/v2_insert_vs_mixed.csv,median,scripts/analyze_v2_eval.py
+\vGapHyb,number,148,% median gap hybrid,results/tables/v2_insert_vs_mixed.csv,median,scripts/analyze_v2_eval.py
+\vMixAWinsPct,number,98.3,% A fastest (mixed),results/tables/v2_insert_vs_mixed.csv,mean,scripts/analyze_v2_eval.py
+\vMixHybPct,number,0.7,% hybrid beats best fixed,results/tables/v2_insert_vs_mixed.csv,mean,scripts/analyze_v2_eval.py
+\vMixRuleAcc,number,98.3,% rule accuracy,results/tables/v2_insert_vs_mixed.csv,mean,scripts/analyze_v2_eval.py
+\vMixModelAcc,number,92.9,% model accuracy,results/tables/v2_insert_vs_mixed.csv,mean,scripts/analyze_v2_eval.py
+\vMixGapRule,number,42,% median gap rule,results/tables/v2_insert_vs_mixed.csv,median,scripts/analyze_v2_eval.py
+\vMixGapHyb,number,133,% median gap hybrid,results/tables/v2_insert_vs_mixed.csv,median,scripts/analyze_v2_eval.py
+\vOmpTOneMin,number,1.02,min OpenMP(T=1)/seq speedup,results/tables/v2_openmp.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vOmpTOneMax,number,1.66,max,results/tables/v2_openmp.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vOmpTTwoMin,number,1.17,min OpenMP(T=2)/seq,results/tables/v2_openmp.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vOmpTTwoMax,number,1.83,max,results/tables/v2_openmp.csv,ratio of medians,scripts/analyze_v2_eval.py
+\vOmpParMin,number,1.03,min T1->T2 speedup of the same OpenMP code,results/tables/v2_openmp.csv,paired ratio of medians,scripts/analyze_v2_eval.py
+\vOmpParMax,number,1.36,max,results/tables/v2_openmp.csv,paired ratio of medians,scripts/analyze_v2_eval.py
+\vOmpEffMin,number,0.52,min parallel efficiency,results/tables/v2_openmp.csv,speedup/2,scripts/analyze_v2_eval.py
+\vOmpEffMax,number,0.68,max parallel efficiency,results/tables/v2_openmp.csv,speedup/2,scripts/analyze_v2_eval.py
+gpu_v2_tab_summary.tex,table,reports/common/gpu_v2_tab_summary.tex,per-case medians,results/tables/v2_summary_by_cell.csv,formatted,scripts/analyze_v2_eval.py
+gpu_v2_tab_stage.tex,table,reports/common/gpu_v2_tab_stage.tex,stage table,results/tables/v2_stage_breakdown.csv,formatted,scripts/analyze_v2_eval.py
+gpu_v2_tab_oracle.tex,table,reports/common/gpu_v2_tab_oracle.tex,oracle/accuracy table,results/tables/v2_oracle_selector.csv,formatted,scripts/analyze_v2_eval.py
+gpu_v2_tab_hybrid.tex,table,reports/common/gpu_v2_tab_hybrid.tex,hybrid composition and time,results/tables/v2_hybrid_composition.csv,formatted,scripts/analyze_v2_eval.py
+gpu_v2_tab_costmodel.tex,table,reports/common/gpu_v2_tab_costmodel.tex,cost model,"config/cost_model.cfg, calibration_report.json, cost_model_error.csv",formatted,scripts/analyze_v2_eval.py
+gpu_v2_tab_breakeven.tex,table,reports/common/gpu_v2_tab_breakeven.tex,break-even,results/tables/v2_breakeven.csv,formatted,scripts/analyze_v2_eval.py
+gpu_v2_tab_mixed.tex,table,reports/common/gpu_v2_tab_mixed.tex,insert vs mixed,results/tables/v2_insert_vs_mixed.csv,formatted,scripts/analyze_v2_eval.py
+gpu_v2_tab_openmp.tex,table,reports/common/gpu_v2_tab_openmp.tex,OpenMP,results/tables/v2_openmp.csv,formatted,scripts/analyze_v2_eval.py
+gpu_v2_tab_thr.tex,table,reports/common/gpu_v2_tab_thr.tex,threshold sensitivity,results/tables/threshold_sensitivity.csv,formatted,scripts/analyze_v2_eval.py
+gpu_v2_tab_hybthr.tex,table,reports/common/gpu_v2_tab_hybthr.tex,hybrid threshold sensitivity,results/tables/hybrid_threshold_sensitivity.csv,formatted,scripts/analyze_v2_eval.py
+gpu_v2_tab_env.tex,table,reports/common/gpu_v2_tab_env.tex,environment,"results/raw/hardware_gpu_host.txt, logs",parsed,scripts/analyze_v2_eval.py
+fig_v2_throughput.png,figure,results/figures/fig_v2_throughput.png,throughput,"results/raw/*.csv, results/tables/v2_*.csv",see script figure section,scripts/analyze_v2_eval.py
+fig_v2_stage_breakdown.png,figure,results/figures/fig_v2_stage_breakdown.png,stage_breakdown,"results/raw/*.csv, results/tables/v2_*.csv",see script figure section,scripts/analyze_v2_eval.py
+fig_v2_kernel_vs_total.png,figure,results/figures/fig_v2_kernel_vs_total.png,kernel_vs_total,"results/raw/*.csv, results/tables/v2_*.csv",see script figure section,scripts/analyze_v2_eval.py
+fig_v2_oracle_gap.png,figure,results/figures/fig_v2_oracle_gap.png,oracle_gap,"results/raw/*.csv, results/tables/v2_*.csv",see script figure section,scripts/analyze_v2_eval.py
+fig_v2_hybrid_composition.png,figure,results/figures/fig_v2_hybrid_composition.png,hybrid_composition,"results/raw/*.csv, results/tables/v2_*.csv",see script figure section,scripts/analyze_v2_eval.py
+fig_v2_openmp.png,figure,results/figures/fig_v2_openmp.png,openmp,"results/raw/*.csv, results/tables/v2_*.csv",see script figure section,scripts/analyze_v2_eval.py

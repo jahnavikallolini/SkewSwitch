@@ -1,0 +1,13 @@
+# captured 2026-10-21T05:58:38Z
+CPU(s):                                  1
+Model name:                              Intel(R) Xeon(R) Processor @ 2.10GHz
+Thread(s) per core:                      1
+Core(s) per socket:                      1
+L2 cache:                                2 MiB (1 instance)
+L3 cache:                                260 MiB (1 instance)
+               total        used        free      shared  buff/cache   available
+Mem:            3997         300        3733          14         172        3697
+kernel: 6.18.44-fc-v139
+g++-12 (Ubuntu 12.4.0-2ubuntu1~24.04.1) 12.4.0
+nvidia-smi: /bin/sh: 9: nvidia-smi: not found
+ls: cannot access '/dev/nvidia*': No such file or directory

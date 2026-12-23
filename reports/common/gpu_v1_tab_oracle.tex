@@ -1,0 +1,16 @@
+\begin{table*}[t]\centering\small\caption{Median gap to the offline $\{A,B\}$ oracle, accuracy of the default-threshold selector and its overhead. Oracle = per-batch minimum of the A and B runs, no selector cost, Kernel~C absent.}\label{tab:v1orc}\resizebox{\textwidth}{!}{\begin{tabular}{llrrrrrrr}\toprule
+workload & $B$ & contention & gap A [\%] & gap B [\%] & gap selector [\%] & selector accuracy [\%] & selector ms & selector / A total [\%]\\\midrule
+uniform & 10{,}000 & 1.1 & 0 & 47 & 34 & 90 & 0.64 & 49\\
+uniform & 100{,}000 & 2.0 & 0 & 127 & 98 & 100 & 2.58 & 118\\
+uniform & 1{,}000{,}000 & 11.0 & 0 & 262 & 302 & 0 & 5.85 & 62\\
+powerlaw & 10{,}000 & 531 & 0 & 38 & 80 & 0 & 0.41 & 36\\
+powerlaw & 100{,}000 & 5{,}330 & 0 & 106 & 143 & 0 & 0.96 & 48\\
+powerlaw & 1{,}000{,}000 & 53{,}340 & 0 & 227 & 264 & 0 & 4.08 & 48\\
+hotspot & 10{,}000 & 2{,}025 & 0 & 36 & 80 & 10 & 0.37 & 34\\
+hotspot & 100{,}000 & 20{,}250 & 0 & 96 & 127 & 0 & 0.82 & 39\\
+hotspot & 1{,}000{,}000 & 202{,}531 & 0 & 201 & 242 & 0 & 4.26 & 49\\
+mixed & 10{,}000 & 509 & 0 & 43 & 84 & 5 & 0.49 & 40\\
+mixed & 100{,}000 & 5{,}065 & 0 & 109 & 198 & 0 & 2.04 & 93\\
+mixed & 1{,}000{,}000 & 50{,}648 & 0 & 258 & 312 & 0 & 5.30 & 64\\
+\textbf{all 240 batches} &  &  & 0 & 112 & 148 & 17 & 1.50 & 48\\
+\bottomrule\end{tabular}}\par\smallskip{\footnotesize Source: results/gpu\_t4\_v1/tables/v1\_oracle\_selector.csv. Thresholds are uncalibrated placeholders; no held-out split exists in this dataset.}\end{table*}

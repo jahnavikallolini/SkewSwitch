@@ -1,0 +1,32 @@
+# cmp of files in the as-run source ZIP vs the current repository (2026-10-25T03:52:13Z)
+DIFFERS    Makefile
+IDENTICAL  include/bfs.hpp
+DIFFERS    include/generator.hpp
+DIFFERS    include/gpu_graph.hpp
+IDENTICAL  include/graph.hpp
+DIFFERS    include/selector.hpp
+DIFFERS    include/skew_detector.hpp
+IDENTICAL  include/update.hpp
+IDENTICAL  include/updaters.hpp
+IDENTICAL  src/bfs.cpp
+IDENTICAL  src/cpu_openmp.cpp
+IDENTICAL  src/cpu_sequential.cpp
+DIFFERS    src/cuda_kernels.cuh
+IDENTICAL  src/cuda_thread.cu
+IDENTICAL  src/cuda_warp.cu
+DIFFERS    src/gpu_graph.cu
+IDENTICAL  src/graph.cpp
+DIFFERS    src/main.cpp
+DIFFERS    src/selector.cpp
+DIFFERS    src/skew_detector.cpp
+DIFFERS    src/update_generator.cpp
+IDENTICAL  tests/check.hpp
+IDENTICAL  tests/test_graph_updates.cpp
+IDENTICAL  tests/test_selectors.cpp
+IDENTICAL  tests/test_skew_detector.cpp
+--- only in current repository:
+NEW        include/hybrid.hpp
+NEW        include/log_layout.hpp
+NEW        src/cuda_block.cu
+NEW        src/hybrid_executor.cpp
+NEW        src/log_layout.cpp

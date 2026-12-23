@@ -1,0 +1,43 @@
+check,expected,observed,passed
+train: split,train,train,True
+train: single GPU Tesla T4,Tesla T4,Tesla T4,True
+train: insert fraction,1.0,1.0,True
+train: base-graph seed,1,1,True
+train: cases x batch sizes,54,54,True
+train: no nulls,0,0,True
+train: no duplicate rows,0,0,True
+train: every batch has every strategy,True,True,True
+train: total_ms >= kernel_ms,0,0,True
+train_mixed: split,train,train,True
+train_mixed: single GPU Tesla T4,Tesla T4,Tesla T4,True
+train_mixed: insert fraction,0.6,0.6,True
+train_mixed: base-graph seed,1,1,True
+train_mixed: cases x batch sizes,54,54,True
+train_mixed: no nulls,0,0,True
+train_mixed: no duplicate rows,0,0,True
+train_mixed: every batch has every strategy,True,True,True
+train_mixed: total_ms >= kernel_ms,0,0,True
+eval: split,eval,eval,True
+eval: single GPU Tesla T4,Tesla T4,Tesla T4,True
+eval: insert fraction,1.0,1.0,True
+eval: base-graph seed,2,2,True
+eval: cases x batch sizes,36,36,True
+eval: no nulls,0,0,True
+eval: no duplicate rows,0,0,True
+eval: every batch has every strategy,True,True,True
+eval: total_ms >= kernel_ms,0,0,True
+eval_mixed: split,eval,eval,True
+eval_mixed: single GPU Tesla T4,Tesla T4,Tesla T4,True
+eval_mixed: insert fraction,0.6,0.6,True
+eval_mixed: base-graph seed,2,2,True
+eval_mixed: cases x batch sizes,36,36,True
+eval_mixed: no nulls,0,0,True
+eval_mixed: no duplicate rows,0,0,True
+eval_mixed: every batch has every strategy,True,True,True
+eval_mixed: total_ms >= kernel_ms,0,0,True
+eval: 18 strategies x 720 batches,12960,12960,True
+eval: 5 trials x 4 batches,"[5, 4]","[5, 4]",True
+train and eval share no base graph / seeds,True,True,True
+train and eval share no batch sizes,True,True,True
+train and eval share no workload parameter set (only 'uniform' is shared by construction),True,True,True
+eval calibration artefacts stamped trained_on=train,True,True,True

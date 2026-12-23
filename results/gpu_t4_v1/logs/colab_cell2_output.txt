@@ -1,0 +1,7 @@
+rm -rf build/*
+=== test_graph_updates ===
+RESULT: 63 checks passed, 0 failed
+=== test_skew_detector ===
+RESULT: 37 checks passed, 0 failed
+=== test_selectors ===
+RESULT: 9 checks passed, 0 failed

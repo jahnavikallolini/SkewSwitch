@@ -1,0 +1,5 @@
+\begin{table*}[t]\centering\small\caption{Insert-only versus 60\%-insert streams (each: own training, calibration and held-out evaluation, 720 batches). Gaps are medians relative to the A/B/C oracle.}\label{tab:v2mix}\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrrrrr}\toprule
+stream & A fastest [\%] & hybrid beats best fixed [\%] & fixed-thr acc. [\%] & rule acc. [\%] & model acc. [\%] & gap fixed-thr [\%] & gap rule [\%] & gap model [\%] & gap hybrid [\%] & gap B [\%] & gap C [\%]\\\midrule
+insert-only & 98.3 & 0.8 & 11.0 & 98.3 & 91.8 & 112 & 46 & 56 & 148 & 123 & 159\\
+60\% insert & 98.3 & 0.7 & 9.6 & 98.3 & 92.9 & 111 & 42 & 48 & 133 & 88 & 154\\
+\bottomrule\end{tabular}}\par\smallskip{\footnotesize Source: results/tables/v2\_insert\_vs\_mixed.csv.}\end{table*}

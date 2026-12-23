@@ -1,0 +1,5 @@
+workload,hot,hot_fraction,batch_size,n
+burst,4,0.99,30000,5
+hotspot,4,0.99,30000,20
+hotspot,64,0.99,30000,20
+hotspot,1024,0.99,30000,8

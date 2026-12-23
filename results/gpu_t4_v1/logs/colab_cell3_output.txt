@@ -1,0 +1,4 @@
+nvcc -std=c++17 -O2 -arch=sm_75 -Iinclude -Isrc -Xcompiler -fopenmp -Xcompiler -Wall src/main.cpp src/graph.cpp src/cpu_sequential.cpp src/cpu_openmp.cpp src/update_generator.cpp src/bfs.cpp src/skew_detector.cpp src/selector.cpp src/cuda_thread.cu src/cuda_warp.cu src/gpu_graph.cu -o build/skewswitch
+compiler: g++ 13.3.0, C++ standard 201703, OpenMP 201511
+omp threads (max) = 2, using 2
+GPU: Tesla T4 | cc 7.5 | 14912 MiB | 40 SMs | CUDA runtime 13000 | driver 13000

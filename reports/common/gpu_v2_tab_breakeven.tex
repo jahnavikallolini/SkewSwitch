@@ -1,0 +1,15 @@
+\begin{table}[t]\centering\small\caption{Break-even versus the training-chosen default kernel: number of evaluation cells in which a strategy has a lower median end-to-end time, and the median gain (negative = loss).}\label{tab:v2be}\resizebox{\columnwidth}{!}{\begin{tabular}{lrrr}\toprule
+strategy & $B$ & cells beating Kernel A & median gain [ms]\\\midrule
+Fixed-thr. selector & 30{,}000 & 0/18 & -1.39\\
+Fixed-thr. selector & 300{,}000 & 0/18 & -8.76\\
+Calibrated rule & 30{,}000 & 0/18 & -0.64\\
+Calibrated rule & 300{,}000 & 0/18 & -2.54\\
+Cost-model selector & 30{,}000 & 0/18 & -0.71\\
+Cost-model selector & 300{,}000 & 0/18 & -2.59\\
+Hybrid & 30{,}000 & 0/18 & -1.18\\
+Hybrid & 300{,}000 & 0/18 & -10.39\\
+Kernel B & 30{,}000 & 0/18 & -0.70\\
+Kernel B & 300{,}000 & 0/18 & -6.25\\
+Kernel C & 30{,}000 & 0/18 & -1.88\\
+Kernel C & 300{,}000 & 0/18 & -12.34\\
+\bottomrule\end{tabular}}\par\smallskip{\footnotesize Source: results/tables/v2\_breakeven.csv. Default kernel = lowest mean time on the training split.}\end{table}

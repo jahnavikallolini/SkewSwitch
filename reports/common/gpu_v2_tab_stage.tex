@@ -1,0 +1,17 @@
+\begin{table}[t]\centering\small\caption{Median stage times [ms] per strategy, pooled over all 18 evaluation cases (20 batches each). ``other'' = total $-$ listed stages.}\label{tab:v2stage}\resizebox{\columnwidth}{!}{\begin{tabular}{rlrrrrrrrl}\toprule
+$B$ & strategy & host prep & selector & reserve & H2D & kernel & other & total & dominant\\\midrule
+30{,}000 & Kernel A & 0.24 & 0.00 & 1.29 & 0.11 & 0.028 & 0.09 & 1.76 & reserve\\
+30{,}000 & Kernel B & 0.96 & 0.00 & 1.30 & 0.17 & 0.049 & 0.03 & 2.52 & reserve\\
+30{,}000 & Kernel C & 1.08 & 0.00 & 1.28 & 0.21 & 0.971 & 0.08 & 3.63 & reserve\\
+30{,}000 & Hybrid & 1.46 & 0.00 & 1.27 & 0.15 & 0.033 & 0.03 & 2.93 & prep\\
+30{,}000 & Fixed-thr. selector & 0.92 & 0.82 & 1.27 & 0.17 & 0.042 & -0.03 & 3.20 & reserve\\
+30{,}000 & Calibrated rule & 0.02 & 0.83 & 1.29 & 0.11 & 0.029 & 0.07 & 2.35 & reserve\\
+30{,}000 & Cost-model selector & 0.02 & 0.84 & 1.28 & 0.12 & 0.029 & 0.21 & 2.50 & reserve\\
+300{,}000 & Kernel A & 0.87 & 0.00 & 1.57 & 0.85 & 0.175 & 0.18 & 3.65 & reserve\\
+300{,}000 & Kernel B & 6.76 & 0.00 & 1.61 & 1.04 & 0.243 & 0.16 & 9.81 & prep\\
+300{,}000 & Kernel C & 7.22 & 0.00 & 1.61 & 1.19 & 6.178 & -0.40 & 15.80 & prep\\
+300{,}000 & Hybrid & 10.96 & 0.00 & 1.58 & 0.86 & 0.192 & 0.45 & 14.05 & prep\\
+300{,}000 & Fixed-thr. selector & 6.30 & 3.49 & 1.62 & 1.01 & 0.244 & -0.00 & 12.67 & prep\\
+300{,}000 & Calibrated rule & 0.02 & 3.46 & 1.56 & 0.81 & 0.177 & 0.20 & 6.23 & selector\\
+300{,}000 & Cost-model selector & 0.02 & 3.47 & 1.54 & 0.80 & 0.176 & 0.25 & 6.26 & selector\\
+\bottomrule\end{tabular}}\par\smallskip{\footnotesize Source: results/tables/v2\_stage\_breakdown.csv.}\end{table}

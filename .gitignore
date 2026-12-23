@@ -1,0 +1,30 @@
+
+# Build outputs
+build/
+bin/
+*.o
+*.obj
+*.exe
+*.out
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+
+# CUDA artifacts
+*.cubin
+*.ptx
+*.fatbin

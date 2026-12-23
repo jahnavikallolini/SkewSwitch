@@ -1,0 +1,99 @@
+{
+  "gpu_name": "Tesla T4",
+  "compute_cap": "7.5",
+  "mem_mib_smi": "15360",
+  "driver_smi": "580.82.07",
+  "nvcc": [
+    "13.0",
+    "V13.0.88"
+  ],
+  "gxx": "13.3.0",
+  "nproc": 2,
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "gpu_info": {
+    "name": "Tesla T4",
+    "cc": "7.5",
+    "mem_mib": "14912",
+    "sms": "40",
+    "cuda_runtime": "13000",
+    "cuda_driver_api": "13000"
+  },
+  "omp_threads": 2,
+  "omp": "201511",
+  "nvcc_command": "nvcc -std=c++17 -O2 -arch=sm_75 -Iinclude -Isrc -Xcompiler -fopenmp -Xcompiler -Wall src/main.cpp src/graph.cpp src/cpu_sequential.cpp src/cpu_openmp.cpp src/update_generator.cpp src/bfs.cpp src/skew_detector.cpp src/selector.cpp src/cuda_thread.cu src/cuda_warp.cu src/gpu_graph.cu -o build/skewswitch",
+  "cpu_tests": [
+    63,
+    37,
+    9
+  ],
+  "cpu_suites": [
+    "test_graph_updates",
+    "test_skew_detector",
+    "test_selectors"
+  ],
+  "gpu_checks": [
+    44,
+    0
+  ],
+  "racecheck_summary": "0 hazards displayed (0 errors, 0 warnings)",
+  "memcheck_summary": "0 errors",
+  "sanitizer_gpu_checks_under_tool": [
+    44,
+    44
+  ],
+  "bench_graph": [
+    "100000",
+    "799963"
+  ],
+  "bench_done_lines": [
+    [
+      "uniform",
+      "10000"
+    ],
+    [
+      "uniform",
+      "100000"
+    ],
+    [
+      "uniform",
+      "1000000"
+    ],
+    [
+      "powerlaw",
+      "10000"
+    ],
+    [
+      "powerlaw",
+      "100000"
+    ],
+    [
+      "powerlaw",
+      "1000000"
+    ],
+    [
+      "hotspot",
+      "10000"
+    ],
+    [
+      "hotspot",
+      "100000"
+    ],
+    [
+      "hotspot",
+      "1000000"
+    ],
+    [
+      "mixed",
+      "10000"
+    ],
+    [
+      "mixed",
+      "100000"
+    ],
+    [
+      "mixed",
+      "1000000"
+    ]
+  ],
+  "bench_command": "./build/skewswitch bench --n 100000 --m 800000 --batches 10000,100000,1000000 --reps 5 --nbatches 4 --out results/raw/bench_core.csv"
+}

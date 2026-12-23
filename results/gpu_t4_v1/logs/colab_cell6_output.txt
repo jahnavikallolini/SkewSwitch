@@ -1,0 +1,20 @@
+compiler: g++ 13.3.0, C++ standard 201703, OpenMP 201511
+omp threads (max) = 2, using 2
+GPU: Tesla T4 | cc 7.5 | 14912 MiB | 40 SMs | CUDA runtime 13000 | driver 13000
+graph: n=100000 m=799963 (after dedup)
+done uniform B=10000
+done uniform B=100000
+done uniform B=1000000
+done powerlaw B=10000
+done powerlaw B=100000
+done powerlaw B=1000000
+done hotspot B=10000
+done hotspot B=100000
+done hotspot B=1000000
+done mixed B=10000
+done mixed B=100000
+done mixed B=1000000
+wrote results/raw/bench_core.csv
+gpu,workload,insert_fraction,n,m,batch_size,trial,batch_idx,strategy,chosen,prep_ms,reserve_ms,h2d_ms,kernel_ms,selector_ms,total_ms,relocated,distinct_sources,max_per_source,gini,contention_est,threads
+Tesla T4,uniform,1.00,100000,799963,10000,0,0,cpu_seq,-,0.0000,0.0000,0.0000,0.0000,0.0000,2.4165,0,9519,3,0.045768,1.0982,2
+Tesla T4,uniform,1.00,100000,799963,10000,0,0,cpu_omp,-,0.0000,0.0000,0.0000,0.0000,0.0000,1.4799,0,9519,3,0.045768,1.0982,2

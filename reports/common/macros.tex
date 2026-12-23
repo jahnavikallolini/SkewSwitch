@@ -1,0 +1,15 @@
+\usepackage{url}\urlstyle{tt}
+% Shared macros. \pending boxes mark content that cannot be written until real GPU data exist.
+\newcommand{\sw}{SkewSwitch}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\pending}[1]{\par\noindent\fbox{\parbox{0.9\linewidth}{\textbf{PENDING GPU RESULTS:} #1}}\par}
+\newcommand{\admin}[1]{\textbf{[#1]}}
+\newcommand{\kernA}{Kernel~A}
+\newcommand{\kernB}{Kernel~B}
+\newcommand{\kernC}{Kernel~C}
+\newcommand{\wspace}{\mathcal{W}}
+\newcommand{\fpath}[1]{\url{#1}}
+\input{../common/cpu_numbers}
+\newcommand{\notrun}[2]{\par\noindent\fbox{\parbox{0.93\linewidth}{\textbf{NOT RUN --- #1.} #2}}\par\smallskip}
+\input{../common/gpu_v1_numbers}
+\input{../common/gpu_v2_numbers}
