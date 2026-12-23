@@ -1,0 +1,22 @@
+cpu: Intel(R) Xeon(R) CPU @ 2.00GHz | hardware_concurrency=2
+compiler g++ 13.3.0 C++201703 OpenMP 201511
+omp threads max=2 using=1
+GPU: Tesla T4 | cc 7.5 | 14912 MiB | 40 SMs | CUDA runtime 13000 | driver 13000
+graph: n=100000 m=799963 (after dedup), grid=custom
+done uniform hot=0 frac=0.00 zipf=0.00 B=100000
+done uniform hot=0 frac=0.00 zipf=0.00 B=1000000
+done powerlaw hot=0 frac=0.00 zipf=1.20 B=100000
+done powerlaw hot=0 frac=0.00 zipf=1.20 B=1000000
+done hotspot hot=4 frac=0.90 zipf=0.00 B=100000
+done hotspot hot=4 frac=0.90 zipf=0.00 B=1000000
+done mixed hot=4 frac=0.90 zipf=0.00 B=100000
+done mixed hot=4 frac=0.90 zipf=0.00 B=1000000
+done moving hot=4 frac=0.90 zipf=0.00 B=100000
+done moving hot=4 frac=0.90 zipf=0.00 B=1000000
+done burst hot=4 frac=0.90 zipf=0.00 B=100000
+done burst hot=4 frac=0.90 zipf=0.00 B=1000000
+done alternating hot=4 frac=0.90 zipf=0.00 B=100000
+done alternating hot=4 frac=0.90 zipf=0.00 B=1000000
+done community hot=1000 frac=0.90 zipf=0.00 B=100000
+done community hot=1000 frac=0.90 zipf=0.00 B=1000000
+wrote results/raw/omp_t1.csv (+ .meta.txt)

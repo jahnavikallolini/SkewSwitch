@@ -23,6 +23,21 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.log
+# Tesla T4 / Colab run logs are evidence (see results/README.md) and are tracked despite the *.log rule above.
+# Other logs under results/logs/ (authoring-environment logs) stay ignored.
+!results/logs/bench_eval.log
+!results/logs/bench_eval_mixed.log
+!results/logs/bench_train.log
+!results/logs/bench_train_mixed.log
+!results/logs/calibrate.log
+!results/logs/calibrate_mixed.log
+!results/logs/cpu_tests.log
+!results/logs/gpu_info.log
+!results/logs/gpu_test.log
+!results/logs/memcheck.log
+!results/logs/omp_t1.log
+!results/logs/omp_t2.log
+!results/logs/racecheck.log
 
 # CUDA artifacts
 *.cubin

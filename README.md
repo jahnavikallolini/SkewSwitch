@@ -12,7 +12,7 @@ SkewSwitch applies batches of edge insertions and deletions to a dynamic graph s
 ## Problem and motivation
 A streaming graph receives batches of `(src, dst, insert|delete)` updates. A uniform batch spreads updates across many source vertices. A hotspot batch concentrates thousands of updates on a few. A single GPU update mechanism can then fail in two ways: thread-per-update suffers atomic contention on a hot source's slot counter, and cooperative kernels add grouping overhead that is wasted on uniform batches.
 
-The project tests whether choosing the update kernel per batch, or per source within a batch, from cheap host-side skew statistics beats any fixed kernel. The research questions (RQ1–RQ6) are in [docs/proposal.md](docs/proposal.md). Related work, with its search limits, is in [docs/literature_survey.md](docs/literature_survey.md).
+The project tests whether choosing the update kernel per batch, or per source within a batch, from cheap host-side skew statistics beats any fixed kernel. The research questions (RQ1–RQ6) are in [docs/proposal.md](docs/proposal.md).
 
 ## Architecture
 ![SkewSwitch architecture](docs/figures/architecture.png)
@@ -50,7 +50,6 @@ Kernel C's in-chunk aggregation is safe because every update in a chunk shares `
 | GPU | CUDA (kernels, streams, events); `compute-sanitizer` racecheck/memcheck for validation |
 | CPU parallelism | OpenMP (grouping, histograms, features, partitioning, CPU baseline B2) |
 | Analysis | Python 3 with NumPy, pandas, matplotlib (`scripts/`) |
-| Reports | LaTeX (IEEEtran and llncs wrappers in `reports/`) |
 | Execution environment | Google Colab notebook ([notebooks/SkewSwitch_Colab.ipynb](notebooks/SkewSwitch_Colab.ipynb)) |
 
 ## Implementation status
@@ -70,7 +69,7 @@ Kernel C's in-chunk aggregation is safe because every update in a chunk shares `
 | Host | Intel Xeon @ 2.00 GHz, 2 vCPUs |
 | Graph | synthetic uniform random digraph, n = 100,000, m ≈ 800,000 |
 
-Source provenance: the benchmark binary was built from an archive whose `src/` and `include/` match the repository at the time of the run ([docs/evidence_audit.md](docs/evidence_audit.md) "Update 2"). The raw logs for the correctness suite are not tracked in git; see [Limitations](#limitations).
+Source provenance: the benchmark binary was built from an archive whose `src/` and `include/` match the repository at the time of the run ([docs/evidence_audit.md](docs/evidence_audit.md) "Update 2"). The T4 test, sanitizer, benchmark and calibration logs are tracked in [results/logs/](results/logs/); see [results/README.md](results/README.md).
 
 **Correctness evidence** (recorded in docs, one T4): 170/170 GPU checks pass, racecheck reports 0 hazards, and memcheck reports 0 errors. Racecheck covers shared memory only (Kernel C). No tool used here detects global-memory races.
 
@@ -113,18 +112,17 @@ Full list: [docs/limitations.md](docs/limitations.md).
 - Sanitizers do not detect global-memory races, and sanitizer runs used reduced sizes.
 - The GPU BFS validates updates on a compacted CSR, not delta-aware queries. PageRank is not implemented.
 - The novelty statement rests on a limited literature search.
-- The `.gitignore` excludes `*.log`, so the T4 test and sanitizer logs cited by the docs (`results/logs/*.log`) are not in the git history. The returned archive is stored at `results/gpu_t4_v2/skewswitch_results_as_returned.zip` with hashes in `SHA256SUMS.txt`.
+- Logs from the CPU-only authoring environment (compile checks, no-GPU probes, mutation check, g++ test runs) are deliberately not tracked. Copies are inside the returned archive `results/gpu_t4_v2/skewswitch_results_as_returned.zip`, whose hash is in `SHA256SUMS.txt`.
 
 ## Repository structure
 ```
 include/        headers (graph, updates, selectors, skew detector, delta-log layout, hybrid, GPU graph, BFS)
 src/            CPU sources, CUDA kernels (cuda_thread/warp/block.cu), gpu_graph.cu, main.cpp driver
 tests/          5 C++ suites + python workflow/analysis tests, mutation_check.sh, fixture generator
-scripts/        calibrate.py, analyze*.py, omp_scaling.py, table/figure/LaTeX generators, ingest_results.sh
+scripts/        calibrate.py, analyze*.py, omp_scaling.py, table/figure generators, ingest_results.sh
 config/         calibrated thresholds and cost model (insert-only; mixed/ for 60%-insert)
 results/        raw/ CSVs, tables/, figures/, processed/, mixed/, gpu_t4_v1/ (early snapshot), gpu_t4_v2/ (returned archive + hashes)
 docs/           proposal, methodology, architecture, protocol, audits, traceability, limitations, figures/
-reports/        shared LaTeX body, IEEE and Springer wrappers and PDFs, references.bib
 notebooks/      Colab notebook
 data/           sample_configurations
 ```
@@ -133,7 +131,7 @@ data/           sample_configurations
 The Makefile defines these targets: `test_cpu`, `gpu`, `test_py`, `test_v1`, `test_v2`, `test_all`, `clean`.
 
 ```sh
-make test_cpu                    # builds and runs 5 C++ suites (OMP_NUM_THREADS=4); no GPU needed
+make test_cpu                    # creates build/, then builds and runs 5 C++ suites (OMP_NUM_THREADS=4); no GPU needed
 make test_py test_v1 test_v2     # python pipeline and analysis tests
 make test_all                    # all of the above, no GPU needed
 make gpu ARCH=-arch=sm_75        # builds build/skewswitch; needs nvcc. Default ARCH=-arch=native
@@ -142,7 +140,7 @@ make gpu ARCH=-arch=sm_75        # builds build/skewswitch; needs nvcc. Default 
 ./build/skewswitch test          # GPU correctness suite (170 checks)
 ./build/skewswitch cpubench ...  # CPU-only host-stage benchmark (per the original README, runs without a GPU; binary comes from `make gpu`)
 ```
-Requirements: `g++` with OpenMP and C++17, GNU Make, Python 3 (NumPy, pandas, matplotlib for the analysis scripts), and `nvcc` for the GPU target. `tests/test_cfg_compat.cpp` exists but is not wired into the Makefile.
+Requirements: `g++` with OpenMP and C++17, GNU Make, Python 3 (NumPy, pandas, matplotlib for the analysis scripts), and `nvcc` for the GPU target. `tests/test_cfg_compat.cpp` (checks that the C++ loaders accept the Python-written `config/*.cfg`) is not a standalone Makefile target. It is compiled and run by `tests/test_pipeline.py`, i.e. by `make test_py` and `make test_all`. Install the Python packages with `pip install -r requirements.txt`. The Makefile uses POSIX shell commands (`mkdir -p`, `rm -rf`, shell loops), so on Windows use WSL or MSYS2. The workflow `.github/workflows/ci.yml` runs the C++ CPU tests and the Python tests on Linux for every push and pull request; it does not build the CUDA code and gives no GPU validation.
 
 ## Reproducing the benchmarks
 **Recorded results (no GPU needed).** Regenerate tables and figures from the stored raw CSVs:
@@ -160,7 +158,7 @@ python3 scripts/calibrate.py --train results/raw/train.csv          # train rows
 ./build/skewswitch bench --grid eval --sweep 1 --thresholds config/thresholds.cfg --model config/cost_model.cfg --reps 5 --nbatches 4 --out results/raw/eval.csv
 python3 scripts/analyze.py --eval results/raw/eval.csv --model config/cost_model.cfg    # eval rows only
 ```
-Run the eval grid once per calibration; retuning after looking at eval invalidates it ([protocol](docs/experiment_protocol.md) §1). The 60%-insert stream adds `--insf 0.6` with separate train/eval/calibration files. OpenMP scaling uses `scripts/omp_scaling.py`. `scripts/ingest_results.sh <zip>` installs a returned results archive and regenerates tables, figures and the PDFs.
+Run the eval grid once per calibration; retuning after looking at eval invalidates it ([protocol](docs/experiment_protocol.md) §1). The 60%-insert stream adds `--insf 0.6` with separate train/eval/calibration files. OpenMP scaling uses `scripts/omp_scaling.py`. `scripts/ingest_results.sh <zip>` installs a returned results archive, regenerates tables, figures and traceability, and re-checks the key numbers (`tests/test_v2_analysis.py`).
 
 ## Future work
 None of the following has been started or tested.
@@ -175,4 +173,4 @@ None of the following has been started or tested.
 | Profiling | Explain the cheap same-address atomics and Kernel C's cost with hardware counters. |
 
 ## Documentation index
-[proposal](docs/proposal.md) · [methodology](docs/methodology.md) · [architecture](docs/architecture.md) · [experiment protocol](docs/experiment_protocol.md) · [experiment matrix](docs/experiment_matrix.md) · [claim–evidence audit](docs/claim_evidence_audit.md) · [evidence audit](docs/evidence_audit.md) · [results traceability v2](docs/results_traceability_v2.md) / [v1](docs/results_traceability_v1.md) · [limitations](docs/limitations.md) · [concurrency audit](docs/audit.md) · [literature survey](docs/literature_survey.md) · [Colab instructions](docs/colab_instructions.md). Papers: [IEEE PDF](reports/ieee/skewswitch_ieee.pdf), [Springer PDF](reports/springer/skewswitch_springer.pdf). The papers have not been submitted ([docs/submission_checklist.md](docs/submission_checklist.md)).
+[proposal](docs/proposal.md) · [methodology](docs/methodology.md) · [architecture](docs/architecture.md) · [experiment protocol](docs/experiment_protocol.md) · [experiment matrix](docs/experiment_matrix.md) · [claim–evidence audit](docs/claim_evidence_audit.md) · [evidence audit](docs/evidence_audit.md) · [results traceability v2](docs/results_traceability_v2.md) / [v1](docs/results_traceability_v1.md) · [limitations](docs/limitations.md) · [concurrency audit](docs/audit.md) · [Colab instructions](docs/colab_instructions.md).

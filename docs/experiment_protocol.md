@@ -1,4 +1,5 @@
-# Experiment protocol — everything below is PLANNED unless marked "executed"
+# Experiment protocol — original plan, with execution status updated after the T4 evaluation
+The design, definitions and rules below are the original protocol and are unchanged. Only the status labels in §0 and §3 were updated; "original status" records what was true when the plan was written.
 
 ## 0. Status
 | Item | Status |
@@ -6,7 +7,9 @@
 | CPU correctness suites (268 checks) + workflow tests (20 checks) | **executed** (authoring container, no GPU) |
 | CPU-only host-stage benchmark (`skewswitch cpubench`, insert-only and 60%-insert, 3 batch sizes, 5 trials × 4 batches) | **executed** on 1 Xeon vCPU: `results/raw/cpu_bench_ins.csv`, `cpu_bench_mixed.csv`; summary `results/tables/cpu_stage_costs.csv` |
 | Synthetic-fixture test of calibrate/analyze scripts | **executed** (mechanics only; synthetic numbers are never results) |
-| Every GPU experiment below (E1–E12) | **PLANNED — not run** |
+| Every GPU experiment below (E1–E12), original status | **PLANNED — not run** (as of the original authoring environment, which had no GPU) |
+| Update: GPU experiments E1–E6, E8–E12 | **EXECUTED** on one Tesla T4 (Colab, 2 vCPUs) with the current repository; see `docs/experiment_matrix.md`, `docs/results_traceability_v2.md`, `docs/claim_evidence_audit.md` |
+| Update: E7 generalisation (RQ6) | **PARTIAL** — held-out parameters, seeds, sizes and base graph on one GPU were executed; a second GPU type and a real graph dataset (SNAP) were **NOT RUN** |
 
 ## 1. Train / evaluation separation (anti-leakage design)
 | | TRAIN (`--grid train`) | EVAL (`--grid eval`) |
@@ -32,21 +35,21 @@ cpu_seq (B1), cpu_omp (B2), thread (B3), warp (B4), block (B5), rule (B6, calibr
 **Oracle definition:** per batch, min over measured total_ms of {thread, warp, block}; each kernel is timed in its own run on identical batches; selector overhead is 0; it is not deployable. It does not include `hybrid` (so hybrid can beat the oracle; reported as such).
 **Timing:** `total_ms` = host wall clock incl. OpenMP preprocessing, reservation/relocation, H2D, kernel and sync (+ selector for rule/model/fixed_thr). `kernel_ms` = CUDA events. GPU-vs-CPU comparisons use `total_ms` only. Warm-up trial discarded; per-trial fresh graph; `nbatches` consecutive batches per trial.
 
-## 3. Planned experiments
+## 3. Experiments (planned; status updated — original status of every row was PLANNED)
 | ID | Question (RQ) | Command / analysis | Output | Status |
 |----|---------------|--------------------|--------|--------|
-| E1 | GPU correctness | `skewswitch test` (+ `--quick 1` under compute-sanitizer) | pass/fail log | PLANNED |
-| E2 | How does skew affect kernels A/B/C? (RQ1) | eval rows, fixed strategies, by case & batch size | fig1, summary table | PLANNED |
-| E3 | Is skew detection cheap? (RQ2) | `selector_ms` vs. `total_ms`; feature cost vs. batch size | selection_accuracy.csv, digest | PLANNED |
-| E4 | Hybrid vs. single kernel (RQ3) | `ablation_single_vs_hybrid.csv`, oracle gap | fig2 | PLANNED |
-| E5 | Which features predict the winner? (RQ4) | cost-model weights + CV error (calibration_report.json); eval prediction error | cost_model_error.csv | PLANNED |
-| E6 | When does preprocessing eat the gain? (RQ5) | per-batch-size breakdown (prep/reserve/h2d/kernel) | fig3 | PLANNED |
-| E7 | Does the selector generalise? (RQ6) | eval (held-out params/graph); later: SNAP graph + second GPU type | oracle gap on eval | PLANNED (partial) |
-| E8 | Rule vs. cost model | `rule` vs `model` oracle gap/accuracy | oracle_gap.csv | PLANNED |
-| E9 | Threshold sensitivity | calibration_report.json (`rule`, `hybrid.all`) | table | PLANNED |
-| E10 | OpenMP scaling | `scripts/omp_scaling.py` (T=1,2) | omp_scaling.csv | PLANNED |
-| E11 | Insert-only vs. mixed ins/del | repeat E2–E8 with `--insf 0.6` | tables | PLANNED |
-| E12 | Moving hotspot / bursts / alternating skew / community hotspots | generators implemented and CPU-tested; included in train/eval grids (18 cases each) | per-batch analysis needed (medians mix skewed/uniform batches) | PLANNED (GPU) |
+| E1 | GPU correctness | `skewswitch test` (+ `--quick 1` under compute-sanitizer) | pass/fail log | EXECUTED (170/170; racecheck 0 hazards; memcheck 0 errors) |
+| E2 | How does skew affect kernels A/B/C? (RQ1) | eval rows, fixed strategies, by case & batch size | fig1, summary table | EXECUTED |
+| E3 | Is skew detection cheap? (RQ2) | `selector_ms` vs. `total_ms`; feature cost vs. batch size | selection_accuracy.csv, digest | EXECUTED |
+| E4 | Hybrid vs. single kernel (RQ3) | `ablation_single_vs_hybrid.csv`, oracle gap | fig2 | EXECUTED |
+| E5 | Which features predict the winner? (RQ4) | cost-model weights + CV error (calibration_report.json); eval prediction error | cost_model_error.csv | EXECUTED |
+| E6 | When does preprocessing eat the gain? (RQ5) | per-batch-size breakdown (prep/reserve/h2d/kernel) | fig3 | EXECUTED |
+| E7 | Does the selector generalise? (RQ6) | eval (held-out params/graph); later: SNAP graph + second GPU type | oracle gap on eval | PARTIAL — eval executed; second GPU type and real dataset NOT RUN |
+| E8 | Rule vs. cost model | `rule` vs `model` oracle gap/accuracy | oracle_gap.csv | EXECUTED |
+| E9 | Threshold sensitivity | calibration_report.json (`rule`, `hybrid.all`) | table | EXECUTED |
+| E10 | OpenMP scaling | `scripts/omp_scaling.py` (T=1,2) | omp_scaling.csv | EXECUTED (T=1,2 on 2 vCPUs only) |
+| E11 | Insert-only vs. mixed ins/del | repeat E2–E8 with `--insf 0.6` | tables | EXECUTED |
+| E12 | Moving hotspot / bursts / alternating skew / community hotspots | generators implemented and CPU-tested; included in train/eval grids (18 cases each) | per-batch analysis needed (medians mix skewed/uniform batches) | EXECUTED as part of the 18-case grids; the dedicated per-batch analysis noted here was not separately verified in this audit |
 
 ## 4. Statistics
 Repeated trials (`--reps`), report median and p95/p99 **with sample counts**; p99 flagged unreliable below 100 samples (`p99_reliable` column). Variability from shared Colab GPUs is expected; record GPU name per row. No outlier removal; failed/aborted runs are reported, not dropped.

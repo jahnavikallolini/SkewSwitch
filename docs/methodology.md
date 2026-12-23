@@ -17,7 +17,7 @@ An update is (src, dst, op), op in {Insert, Delete}. Batch order is operation or
 **CPU DeltaGraph:** per-source sorted vectors `ins[u]`, `del[u]` over the CSR base. Reference for all tests.
 **GPU delta log:** per-source append-only segments of `DeltaRec{dst, seq<<1|op}`; one record appended per valid update;
 `seq` = global strictly increasing index. Logical state = per edge, record with max seq decides; none => base membership.
-Equivalent to Sec.2: verified on the host by emulating the kernels' write patterns (`tests/test_delta_log.cpp`); the GPU equivalence test (`skewswitch test`) has not yet been run.
+Equivalent to Sec.2: verified on the host by emulating the kernels' write patterns (`tests/test_delta_log.cpp`); the GPU equivalence test (`skewswitch test`) was not run when this section was first written. *Update:* the 170-check GPU suite later passed on a Tesla T4 (see `docs/experiment_matrix.md`, `docs/evidence_audit.md`).
 Segment capacity is planned on the host from per-source counts of valid updates (`LogLayout`); overflow triggers a measured relocation (geometric growth); `reserved` counts are upper bounds (Kernel C may append fewer records).
 The delta pool lives on the device; the base CSR is consulted only at materialisation/compaction (`logical_edges()`).
 GPU BFS runs on the compacted logical CSR (delta-aware device BFS is future work) -- this validates update correctness, not delta-aware queries.
@@ -45,11 +45,20 @@ Selector fast path uses counts only (no grouping) and fills the subset derivable
 Throughput = B / total_ms. Speedup(X over Y) = median total_ms(Y) / median total_ms(X). Oracle gap = total(strategy)/min over candidate strategies per batch - 1.
 GPU-vs-CPU comparisons must use total_ms (end-to-end), never kernel_ms.
 
-## 7. Known limitations (current)
+## 7. Known limitations
+**Status update.** The bullets in the first list are the limitations as originally written, before any GPU run, and are kept for history. The second list gives the current status after the full Tesla T4 evaluation (`docs/experiment_matrix.md`, `docs/claim_evidence_audit.md`). The complete current limitations are in `docs/limitations.md`.
+
+Original (pre-evaluation) limitations:
 * Thresholds/model uncalibrated until TRAIN data exist; the held-out EVAL split has not been run.
 * GPU code compiled with nvcc 12.0 / sm_75 only; **no GPU execution has occurred**.
 * Moving-hotspot, burst, alternating-skew and community-hotspot generators are not implemented.
 * Only 1 vCPU available in the authoring container: OpenMP scaling untested; Colab typically offers 2 vCPUs.
+
+Current status of those items:
+* Calibration on TRAIN and a single held-out EVAL run **were executed** on one Tesla T4 (insert-only and 60%-insert). The calibrated rule collapsed to "always Kernel A".
+* The GPU code **was executed** on the T4 (Colab, nvcc 13.0.88): 170/170 GPU checks, racecheck 0 hazards, memcheck 0 errors. Authoring-container builds used nvcc 12.0 (compile only). **Not executed:** any second GPU type, AMD/HIP, any real graph dataset.
+* The moving, burst, alternating and community generators **are implemented** (CPU-tested, `tests/test_workloads.cpp`) and are part of the 18-case train and eval grids.
+* OpenMP scaling was measured on the 2-vCPU Colab host at T=1 and T=2 only; larger thread counts are untested.
 
 ## 8. Selection policies and calibration
 * **fixed_thr (B7):** `Thresholds::defaults()` — uncalibrated placeholders (A/B only).

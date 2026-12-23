@@ -6,12 +6,12 @@ over the 20 (trial,batch) observations of a cell (trials independent graph state
 oracle (OFFLINE) = per batch min total_ms over fixed kernels {thread=A, warp=B, block=C} from separate runs, selector cost 0, hybrid excluded; gap = total/oracle-1
 (selector strategies INCLUDE their selector time); accuracy = chosen == oracle kernel. default kernel for break-even = argmin mean total over TRAIN rows only.
 OpenMP: speedup_T = median(seq_T)/median(omp_T) within the same run; parallel efficiency = median(omp_T1/omp_T2, paired by batch)/2.
-Outputs: results/tables/v2_*.csv, results/figures/fig_v2_*.png, reports/common/gpu_v2_numbers.tex + gpu_v2_tab_*.tex, docs/results_traceability_v2.md"""
+Outputs: results/tables/v2_*.csv, results/figures/fig_v2_*.png, docs/results_traceability_v2.md"""
 import json, os, re
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-R = "results"; TB = f"{R}/tables"; FG = f"{R}/figures"; TX = "reports/common"; SCRIPT = "scripts/analyze_v2_eval.py"; SEED = 20241025; NB = 2000
-for p in (TB, FG, TX): os.makedirs(p, exist_ok=True)
+R = "results"; TB = f"{R}/tables"; FG = f"{R}/figures"; SCRIPT = "scripts/analyze_v2_eval.py"; SEED = 20241025; NB = 2000
+for p in (TB, FG): os.makedirs(p, exist_ok=True)
 rng = np.random.default_rng(SEED); manifest = []; macros = {}
 def M(n, v, desc, src, calc): macros[n] = v; manifest.append(dict(id="\\" + n, kind="number", value=v, description=desc, source=src, calculation=calc, script=SCRIPT))
 def TT(n, desc, src, calc, path): manifest.append(dict(id=n, kind="table", value=path, description=desc, source=src, calculation=calc, script=SCRIPT))
@@ -150,61 +150,8 @@ for tag, h in (("", HI), ("Mix", HM)):
     M(f"v{tag}GapRule", f0(h["gap_rule"]), "% median gap rule", f"{TB}/v2_insert_vs_mixed.csv", "median"); M(f"v{tag}GapHyb", f0(h["gap_hyb"]), "% median gap hybrid", f"{TB}/v2_insert_vs_mixed.csv", "median")
 M("vOmpTOneMin", f2(OM_.speedup_T1_over_seq.min()), "min OpenMP(T=1)/seq speedup", f"{TB}/v2_openmp.csv", "ratio of medians"); M("vOmpTOneMax", f2(OM_.speedup_T1_over_seq.max()), "max", f"{TB}/v2_openmp.csv", "ratio of medians"); M("vOmpTTwoMin", f2(OM_.speedup_T2_over_seq.min()), "min OpenMP(T=2)/seq", f"{TB}/v2_openmp.csv", "ratio of medians"); M("vOmpTTwoMax", f2(OM_.speedup_T2_over_seq.max()), "max", f"{TB}/v2_openmp.csv", "ratio of medians")
 M("vOmpParMin", f2(OM_.parallel_speedup_T1_to_T2.min()), "min T1->T2 speedup of the same OpenMP code", f"{TB}/v2_openmp.csv", "paired ratio of medians"); M("vOmpParMax", f2(OM_.parallel_speedup_T1_to_T2.max()), "max", f"{TB}/v2_openmp.csv", "paired ratio of medians"); M("vOmpEffMin", f2(OM_.parallel_efficiency.min()), "min parallel efficiency", f"{TB}/v2_openmp.csv", "speedup/2"); M("vOmpEffMax", f2(OM_.parallel_efficiency.max()), "max parallel efficiency", f"{TB}/v2_openmp.csv", "speedup/2")
-# ---------------- LaTeX ----------------
-def tex(rows, header, spec, cap, lab, fn, note="", star=True):
-    env = "table*" if star else "table"; s = f"\\begin{{{env}}}[t]\\centering\\small\\caption{{{cap}}}\\label{{{lab}}}\\resizebox{{{'\\textwidth' if star else '\\columnwidth'}}}{{!}}{{\\begin{{tabular}}{{{spec}}}\\toprule\n" + " & ".join(header) + "\\\\\\midrule\n" + "\n".join(" & ".join(r) + "\\\\" for r in rows) + "\n\\bottomrule\\end{tabular}}" + (f"\\par\\smallskip{{\\footnotesize {note}}}" if note else "") + f"\\end{{{env}}}\n"; open(f"{TX}/{fn}", "w").write(s)
-med = S.pivot_table(index=CASE[:-1], columns=["batch_size", "strategy"], values="median_ms")
-order = [("uniform", 0, 0.0, 0.0)] + [k for k in med.index if k != ("uniform", 0, 0.0, 0.0)]
-rows = []
-for k in sorted(med.index, key=lambda x: (["uniform", "powerlaw", "hotspot", "mixed", "moving", "burst", "alternating", "community"].index(x[0]), x[1], x[2], x[3])):
-    lab = label(pd.Series(dict(workload=k[0], hot=k[1], hot_fraction=k[2], zipf=k[3]))); rows.append([lab] + [f"{med.loc[k, (B, s)]:.2f}" for B in Bs for s in ("thread", "warp", "block", "hybrid", "rule", "model")])
-tex(rows, ["case"] + [f"{t} ({'3e4' if B == b30 else '3e5'})" for B in Bs for t in ("A", "B", "C", "Hyb", "Rule", "Model")], "l" + "r" * 12, "End-to-end time per batch [ms] on the held-out evaluation grid (median of 20 batches; Tesla T4, 2 host threads, insert-only). A, B, C = Kernels A/B/C applied to the whole batch; Hyb = hybrid decomposition; Rule/Model = calibrated single-kernel selectors (selector time included).", "tab:v2sum", "gpu_v2_tab_summary.tex", "Source: results/tables/v2\\_summary\\_by\\_cell.csv (all strategies, IQR, throughput).")
-TT("gpu_v2_tab_summary.tex", "per-case medians", f"{TB}/v2_summary_by_cell.csv", "formatted", f"{TX}/gpu_v2_tab_summary.tex")
-rows = []
-for B in Bs:
-    for s in FIX + ["hybrid"] + SEL:
-        r = st.loc[(B, s)]; rows.append([f"{B:,}".replace(",", "{,}"), LAB[s], f"{r.prep_ms:.2f}", f"{r.selector_ms:.2f}", f"{r.reserve_ms:.2f}", f"{r.h2d_ms:.2f}", f"{r.kernel_ms:.3f}", f"{r.other_ms:.2f}", f"{r.total_ms:.2f}", r.dominant])
-tex(rows, ["$B$", "strategy", "host prep", "selector", "reserve", "H2D", "kernel", "other", "total", "dominant"], "rlrrrrrrrl", "Median stage times [ms] per strategy, pooled over all 18 evaluation cases (20 batches each). ``other'' = total $-$ listed stages.", "tab:v2stage", "gpu_v2_tab_stage.tex", "Source: results/tables/v2\\_stage\\_breakdown.csv.", star=False)
-TT("gpu_v2_tab_stage.tex", "stage table", f"{TB}/v2_stage_breakdown.csv", "formatted", f"{TX}/gpu_v2_tab_stage.tex")
-rows = []
-for s in FIX + ["hybrid"] + SEL:
-    r = OG.set_index("strategy").loc[s]; rows.append([LAB[s], f"{100 * r.gap_median:.1f}", f"{100 * r.gap_mean:.1f}", f"{100 * r.gap_max:.0f}", (f"{100 * r.accuracy:.1f}" if s in SEL else "--"), f"{r.selector_ms_median:.2f}", ("--" if s == "thread" else f"{100 * r.share_batches_faster_than_A:.1f}")])
-rows.append(["always A (constant)", "--", "--", "--", f"{100 * accA:.1f}", "0", "--"])
-tex(rows, ["strategy", "median gap [\\%]", "mean gap [\\%]", "max gap [\\%]", "accuracy [\\%]", "selector ms", "faster than A [\\% of batches]"], "lrrrrrr", "Gap to the offline A/B/C oracle on the held-out evaluation grid (720 batches), selection accuracy and selector time. Selector strategies include their selector time in the gap; the oracle does not.", "tab:v2orc", "gpu_v2_tab_oracle.tex", "Source: results/tables/v2\\_oracle\\_selector.csv. Oracle = per-batch minimum of the A, B, C runs (offline reference, selector cost 0, hybrid excluded).", star=False)
-TT("gpu_v2_tab_oracle.tex", "oracle/accuracy table", f"{TB}/v2_oracle_selector.csv", "formatted", f"{TX}/gpu_v2_tab_oracle.tex")
-rows = [[c.replace("_", "\\_"), f"{100 * r.share_cold:.0f}", f"{100 * r.share_warm:.0f}", f"{100 * r.share_hot:.0f}", f"{med.loc[(c0)][(b300, 'thread')]:.2f}" if False else "", ""] for c, r, c0 in []]
-Hh = H.reset_index(); rows = []
-for _, r in Hh[Hh.batch_size == b300].iterrows():
-    k = (r.workload, r.hot, r.hot_fraction, r.zipf); rows.append([label(r), f"{100 * r.share_cold:.0f}", f"{100 * r.share_warm:.0f}", f"{100 * r.share_hot:.0f}", f"{med.loc[k, (b300, 'thread')]:.2f}", f"{med.loc[k, (b300, 'hybrid')]:.2f}", f"{med.loc[k, (b300, 'hybrid')] / med.loc[k, (b300, 'thread')]:.1f}"])
-tex(rows, ["case ($B=3\\times10^5$)", "cold [\\%]", "moderate [\\%]", "hot [\\%]", "A [ms]", "hybrid [ms]", "hybrid / A"], "lrrrrrr", "Share of updates assigned to each class by the calibrated hybrid thresholds and end-to-end times of hybrid versus Kernel A (medians).", "tab:v2hyb", "gpu_v2_tab_hybrid.tex", "Source: results/tables/v2\\_hybrid\\_composition.csv, v2\\_summary\\_by\\_cell.csv. Calibrated thresholds: " + f"{cal['hybrid']['best']}".replace("_", "\\_") + ".", star=False)
-TT("gpu_v2_tab_hybrid.tex", "hybrid composition and time", f"{TB}/v2_hybrid_composition.csv", "formatted", f"{TX}/gpu_v2_tab_hybrid.tex")
-rows = []
-for k in ("thread", "warp", "block"):
-    w = cfg[f"w_{k}"]; e = cm.set_index("kernel").loc[k]; rows.append([LAB[k]] + [f"{x:.3g}" for x in w] + [f"{100 * cal['cost_model'][k]['cv_mean_abs_log_error']:.0f}", f"{100 * e.MAPE:.0f}", f"{100 * e.median_abs_log_error:.0f}"])
-tex(rows, ["kernel", "1", "$\\ln B$", "$\\ln C$", "$\\ln\\max c_s$", "Gini", "$\\ln D_s$", "$\\ln(1{+}\\bar d)$", "CV err [\\%]", "held-out MAPE [\\%]", "held-out med. $|\\ln|$ err [\\%]"], "lrrrrrrrrrr", "Cost model fitted on the training split only: weights of $\\widehat T_k=\\exp(w_k^\\top\\phi)$, leave-one-case-out CV error (mean absolute log-time error) and error on the held-out evaluation split.", "tab:v2cm", "gpu_v2_tab_costmodel.tex", "Source: config/cost\\_model.cfg, results/processed/calibration\\_report.json, results/tables/cost\\_model\\_error.csv. The $\\ln(1+\\bar d)$ weight is not identifiable (feature nearly constant).")
-TT("gpu_v2_tab_costmodel.tex", "cost model", "config/cost_model.cfg, calibration_report.json, cost_model_error.csv", "formatted", f"{TX}/gpu_v2_tab_costmodel.tex")
-rows = []
-for s in ["fixed_thr", "rule", "model", "hybrid", "warp", "block"]:
-    for B in Bs:
-        r = bs.loc[(s, B)]; rows.append([LAB[s], f"{B:,}".replace(",", "{,}"), f"{int(r.beneficial)}/{int(r.cells)}", f"{r.median_gain_ms:.2f}"])
-tex(rows, ["strategy", "$B$", "cells beating " + {"thread": "Kernel A", "warp": "Kernel B", "block": "Kernel C"}[default], "median gain [ms]"], "lrrr", "Break-even versus the training-chosen default kernel: number of evaluation cells in which a strategy has a lower median end-to-end time, and the median gain (negative = loss).", "tab:v2be", "gpu_v2_tab_breakeven.tex", "Source: results/tables/v2\\_breakeven.csv. Default kernel = lowest mean time on the training split.", star=False)
-TT("gpu_v2_tab_breakeven.tex", "break-even", f"{TB}/v2_breakeven.csv", "formatted", f"{TX}/gpu_v2_tab_breakeven.tex")
-rows = [[("insert-only" if i == 0 else "60\\% insert"), f"{h['a_pct']:.1f}", f"{h['hyb_pct']:.1f}", f"{h['fixed_acc']:.1f}", f"{h['rule_acc']:.1f}", f"{h['model_acc']:.1f}", f"{h['gap_fixed']:.0f}", f"{h['gap_rule']:.0f}", f"{h['gap_model']:.0f}", f"{h['gap_hyb']:.0f}", f"{h['gap_warp']:.0f}", f"{h['gap_block']:.0f}"] for i, h in enumerate((HI, HM))]
-tex(rows, ["stream", "A fastest [\\%]", "hybrid beats best fixed [\\%]", "fixed-thr acc. [\\%]", "rule acc. [\\%]", "model acc. [\\%]", "gap fixed-thr [\\%]", "gap rule [\\%]", "gap model [\\%]", "gap hybrid [\\%]", "gap B [\\%]", "gap C [\\%]"], "l" + "r" * 11, "Insert-only versus 60\\%-insert streams (each: own training, calibration and held-out evaluation, 720 batches). Gaps are medians relative to the A/B/C oracle.", "tab:v2mix", "gpu_v2_tab_mixed.tex", "Source: results/tables/v2\\_insert\\_vs\\_mixed.csv.")
-TT("gpu_v2_tab_mixed.tex", "insert vs mixed", f"{TB}/v2_insert_vs_mixed.csv", "formatted", f"{TX}/gpu_v2_tab_mixed.tex")
-rows = [[r.workload, f"{r.batch_size:,}".replace(",", "{,}"), f"{r.speedup_T1_over_seq:.2f}", f"{r.speedup_T2_over_seq:.2f} [{r.T2_ci_lo:.2f}--{r.T2_ci_hi:.2f}]", f"{r.parallel_speedup_T1_to_T2:.2f} [{r.pspd_lo:.2f}--{r.pspd_hi:.2f}]", f"{r.parallel_efficiency:.2f}"] for r in OM_.itertuples()]
-tex(rows, ["workload", "$B$", "OMP $T{=}1$ / seq.", "OMP $T{=}2$ / seq. [95\\% CI]", "$T{=}1\\to2$ speedup [95\\% CI]", "parallel efficiency"], "lrrrrr", "OpenMP baseline on the 2-vCPU Colab host: speedup over the sequential baseline and parallel efficiency (same code, $T{=}1$ versus $T{=}2$, paired by batch).", "tab:v2omp", "gpu_v2_tab_openmp.tex", "Source: results/tables/v2\\_openmp.csv.")
-TT("gpu_v2_tab_openmp.tex", "OpenMP", f"{TB}/v2_openmp.csv", "formatted", f"{TX}/gpu_v2_tab_openmp.tex")
-th = pd.read_csv(f"{TB}/threshold_sensitivity.csv").sort_values("train_regret"); hs = pd.read_csv(f"{TB}/hybrid_threshold_sensitivity.csv").sort_values("train_total_over_oracle")
-rows = [[("$\\infty$" if np.isinf(r.moderate) else f"{r.moderate:,.0f}".replace(",", "{,}")), ("$\\infty$" if np.isinf(r.hotspot) else f"{r.hotspot:,.0f}".replace(",", "{,}")), f"{100 * r.train_regret:.2f}", f"{100 * r.eval_regret:.2f}", ("yes" if r.chosen_on_train else "")] for r in th.head(6).itertuples()]
-tex(rows, ["$\\theta_m$", "$\\theta_h$", "train regret [\\%]", "eval regret [\\%] (post hoc)", "chosen on train"], "rrrrl", "Rule-threshold sensitivity: lowest-regret candidates on training data (selection criterion) and their post-hoc regret on the evaluation split (diagnostic only; nothing was selected from it; selector time excluded).", "tab:v2thr", "gpu_v2_tab_thr.tex", "Source: results/tables/threshold\\_sensitivity.csv.", star=False)
-rows = [[r.strategy.replace("_", "\\_"), f"{r.train_total_over_oracle:.2f}", f"{r.eval_total_over_oracle:.2f}", ("yes" if r.chosen_on_train else "")] for r in hs.itertuples()]
-tex(rows, ["hybrid thresholds", "train total/oracle", "eval total/oracle (post hoc)", "chosen on train"], "lrrl", "Hybrid per-source threshold sensitivity ($3\\times3$ sweep): mean end-to-end time relative to the per-batch best fixed kernel on training data (selection criterion) and on the evaluation split (diagnostic only).", "tab:v2hthr", "gpu_v2_tab_hybthr.tex", "Source: results/tables/hybrid\\_threshold\\_sensitivity.csv.", star=False)
-TT("gpu_v2_tab_thr.tex", "threshold sensitivity", f"{TB}/threshold_sensitivity.csv", "formatted", f"{TX}/gpu_v2_tab_thr.tex"); TT("gpu_v2_tab_hybthr.tex", "hybrid threshold sensitivity", f"{TB}/hybrid_threshold_sensitivity.csv", "formatted", f"{TX}/gpu_v2_tab_hybthr.tex")
-envrows = [["GPU", f"{macros['vGpu']} (cc {macros['vCC']}, {macros['vMem']} MiB, {macros['vSMs']} SMs)"], ["Driver / toolchain", f"{drv} / nvcc {nvcc.group(2)}, g++ {gxx}, OpenMP 4.5"], ["Host", f"{cpu.replace('(R)', '')}, 2 vCPUs, 2 OpenMP threads"], ["Build", "\\texttt{nvcc -std=c++17 -O2 -arch=sm\\_75 -Xcompiler -fopenmp -Xcompiler -Wall}"],
-          ["Host/workflow suites", f"{len(ct)} suites: " + " + ".join(map(str, ct)) + f" = {sum(ct)} checks, 0 failed"], ["GPU suite (current repository)", f"{gt[0]} checks passed, {gt[1]} failed"], ["racecheck (suite at reduced sizes)", f"{rc}; {sanq[0]} GPU checks passed under the tool"], ["memcheck (same)", f"{mc}; {sanq[1]} GPU checks passed under the tool"]]
-open(f"{TX}/gpu_v2_tab_env.tex", "w").write("\\begin{table}[t]\\centering\\small\\caption{Execution environment and verification evidence of the evaluation run.}\\label{tab:v2env}\\begin{tabular}{@{}p{2.3cm}p{5.5cm}@{}}\\toprule\n" + "\\\\\n".join(" & ".join(r) for r in envrows) + "\\\\\\bottomrule\\end{tabular}\\end{table}\n"); TT("gpu_v2_tab_env.tex", "environment", f"{R}/raw/hardware_gpu_host.txt, logs", "parsed", f"{TX}/gpu_v2_tab_env.tex")
-open(f"{TX}/gpu_v2_numbers.tex", "w").write("% GENERATED by scripts/analyze_v2_eval.py\n" + "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items() if k != "vSrcSha"))
+med = S.pivot_table(index=CASE[:-1], columns=["batch_size", "strategy"], values="median_ms")  # per-case medians used by the figures
+Hh = H.reset_index()  # hybrid composition per case, used by the figures
 # ---------------- figures ----------------
 cmap = {"thread": "#1f77b4", "warp": "#ff7f0e", "block": "#d62728", "hybrid": "#9467bd", "rule": "#2ca02c", "model": "#8c564b", "cpu_seq": "#999999", "cpu_omp": "#555555"}
 keys = sorted(med.index, key=lambda x: (["uniform", "powerlaw", "hotspot", "mixed", "moving", "burst", "alternating", "community"].index(x[0]), x[1], x[2], x[3])); labs = [label(pd.Series(dict(workload=k[0], hot=k[1], hot_fraction=k[2], zipf=k[3]))) for k in keys]

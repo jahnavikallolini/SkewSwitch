@@ -138,17 +138,6 @@ Reproduce: `python3 scripts/analyze_v2_eval.py && python3 tests/test_v2_analysis
 | \vOmpParMax | number | 1.36 | max | results/tables/v2_openmp.csv | paired ratio of medians |
 | \vOmpEffMin | number | 0.52 | min parallel efficiency | results/tables/v2_openmp.csv | speedup/2 |
 | \vOmpEffMax | number | 0.68 | max parallel efficiency | results/tables/v2_openmp.csv | speedup/2 |
-| gpu_v2_tab_summary.tex | table | reports/common/gpu_v2_tab_summary.tex | per-case medians | results/tables/v2_summary_by_cell.csv | formatted |
-| gpu_v2_tab_stage.tex | table | reports/common/gpu_v2_tab_stage.tex | stage table | results/tables/v2_stage_breakdown.csv | formatted |
-| gpu_v2_tab_oracle.tex | table | reports/common/gpu_v2_tab_oracle.tex | oracle/accuracy table | results/tables/v2_oracle_selector.csv | formatted |
-| gpu_v2_tab_hybrid.tex | table | reports/common/gpu_v2_tab_hybrid.tex | hybrid composition and time | results/tables/v2_hybrid_composition.csv | formatted |
-| gpu_v2_tab_costmodel.tex | table | reports/common/gpu_v2_tab_costmodel.tex | cost model | config/cost_model.cfg, calibration_report.json, cost_model_error.csv | formatted |
-| gpu_v2_tab_breakeven.tex | table | reports/common/gpu_v2_tab_breakeven.tex | break-even | results/tables/v2_breakeven.csv | formatted |
-| gpu_v2_tab_mixed.tex | table | reports/common/gpu_v2_tab_mixed.tex | insert vs mixed | results/tables/v2_insert_vs_mixed.csv | formatted |
-| gpu_v2_tab_openmp.tex | table | reports/common/gpu_v2_tab_openmp.tex | OpenMP | results/tables/v2_openmp.csv | formatted |
-| gpu_v2_tab_thr.tex | table | reports/common/gpu_v2_tab_thr.tex | threshold sensitivity | results/tables/threshold_sensitivity.csv | formatted |
-| gpu_v2_tab_hybthr.tex | table | reports/common/gpu_v2_tab_hybthr.tex | hybrid threshold sensitivity | results/tables/hybrid_threshold_sensitivity.csv | formatted |
-| gpu_v2_tab_env.tex | table | reports/common/gpu_v2_tab_env.tex | environment | results/raw/hardware_gpu_host.txt, logs | parsed |
 | fig_v2_throughput.png | figure | results/figures/fig_v2_throughput.png | throughput | results/raw/*.csv, results/tables/v2_*.csv | see script figure section |
 | fig_v2_stage_breakdown.png | figure | results/figures/fig_v2_stage_breakdown.png | stage_breakdown | results/raw/*.csv, results/tables/v2_*.csv | see script figure section |
 | fig_v2_kernel_vs_total.png | figure | results/figures/fig_v2_kernel_vs_total.png | kernel_vs_total | results/raw/*.csv, results/tables/v2_*.csv | see script figure section |

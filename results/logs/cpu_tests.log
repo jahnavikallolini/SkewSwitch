@@ -1,0 +1,51 @@
+g++ -std=c++17 -O2 -Wall -Wextra -fopenmp -Iinclude tests/test_graph_updates.cpp src/graph.cpp src/cpu_sequential.cpp src/cpu_openmp.cpp src/update_generator.cpp src/bfs.cpp src/skew_detector.cpp src/selector.cpp src/log_layout.cpp src/hybrid_executor.cpp -o build/test_graph_updates
+g++ -std=c++17 -O2 -Wall -Wextra -fopenmp -Iinclude tests/test_skew_detector.cpp src/graph.cpp src/cpu_sequential.cpp src/cpu_openmp.cpp src/update_generator.cpp src/bfs.cpp src/skew_detector.cpp src/selector.cpp src/log_layout.cpp src/hybrid_executor.cpp -o build/test_skew_detector
+g++ -std=c++17 -O2 -Wall -Wextra -fopenmp -Iinclude tests/test_selectors.cpp src/graph.cpp src/cpu_sequential.cpp src/cpu_openmp.cpp src/update_generator.cpp src/bfs.cpp src/skew_detector.cpp src/selector.cpp src/log_layout.cpp src/hybrid_executor.cpp -o build/test_selectors
+g++ -std=c++17 -O2 -Wall -Wextra -fopenmp -Iinclude tests/test_delta_log.cpp src/graph.cpp src/cpu_sequential.cpp src/cpu_openmp.cpp src/update_generator.cpp src/bfs.cpp src/skew_detector.cpp src/selector.cpp src/log_layout.cpp src/hybrid_executor.cpp -o build/test_delta_log
+g++ -std=c++17 -O2 -Wall -Wextra -fopenmp -Iinclude tests/test_workloads.cpp src/graph.cpp src/cpu_sequential.cpp src/cpu_openmp.cpp src/update_generator.cpp src/bfs.cpp src/skew_detector.cpp src/selector.cpp src/log_layout.cpp src/hybrid_executor.cpp -o build/test_workloads
+=== test_graph_updates ===
+[empty graph / empty batch / out-of-range]
+[update semantics]
+[group_by_source: accounted for + stable]
+[generator determinism + skew shape]
+[randomized: seq/OpenMP vs independent reference, edge-set + BFS]
+[single-vertex hotspot, 50k updates to one source]
+
+RESULT: 63 checks passed, 0 failed
+=== test_skew_detector ===
+[skew detector: hand-computed cases]
+[skew detector: workload ordering + thread independence]
+[counts-only features agree with full features on shared fields]
+
+RESULT: 37 checks passed, 0 failed
+=== test_selectors ===
+[rule-based selector]
+
+RESULT: 9 checks passed, 0 failed
+=== test_delta_log ===
+[LogLayout: growth, relocation, overflow, memory limit]
+[partition_batch: invariants]
+[emulated kernel write-patterns == CPU reference (multi-batch, relocation, hybrid, compaction)]
+[adversarial same-edge sequences across kernels/batches]
+[CostModel + config loaders]
+
+RESULT: 129 checks passed, 0 failed
+=== test_workloads ===
+[determinism across thread counts, all new kinds, several batch indices]
+[moving hotspot: hot set shifts every batch]
+[burst: only every 4th batch is a hotspot]
+[alternating: low/high skew]
+[community: sources concentrate in one contiguous range]
+
+RESULT: 30 checks passed, 0 failed
+python3 tests/test_pipeline.py
+[guards]
+[calibration]
+[analysis]
+[C++ loaders accept the generated cfgs]
+[fit_ridge recovers a KNOWN log-linear model]
+[analyze_extra + make_gpu_tex]
+
+RESULT: 30 checks passed, 0 failed
+python3 tests/test_v1_analysis.py
+RESULT: 18 checks passed, 0 failed

@@ -1,21 +1,10 @@
-# Requirements-Traceability Matrix (updated)
+# Requirements-Traceability Matrix (technical requirements)
 Status: **CV** complete and verified · **INV** implemented but not fully verified · **PC** partially complete · **BLK** blocked by environment/external dependency · **NC** not completed.
-Authoring environment: 1 vCPU, **no GPU**; g++ 13.3 and 12.4; nvcc 12.0 compile-only (sm_75). Executed evidence: `make test_cpu` = 63+37+9+129+30 = **268 checks, 0 failed** (both compilers, `-Wall -Wextra`); `make test_py` = 30 checks; CPU-only benchmark executed (results/raw/cpu_bench_*.csv); mutation checks (3) detect seq/dedupe/partition bugs; all four `.cu` files compile cleanly; `skewswitch info/test/bench` run and refuse gracefully without a GPU; synthetic-fixture run of calibrate/analyze (mechanics only).
+> **Status note (added after the T4 evaluation).** The commitments table below records the state *before* any GPU run and is kept as history, so statements such as "no GPU results" or "not run" in those tables are superseded. The current status is in the two update sections at the end ("Update after the T4 upload", "Update after the full evaluation") and in `docs/experiment_matrix.md`. Still not done: second GPU type, real graph dataset, HIP/AMD port.
 
-## A. Course requirements
-| ID | Requirement | Deliverable | Status | Evidence / gap |
-|----|-------------|-------------|--------|----------------|
-| C1 | Proposal (5) | docs/proposal.md | PC | written; **team details not supplied** |
-| C2 | Literature survey 8–10 papers ≤5 yrs, IEEE refs (5) | docs/literature_survey.md, reports/references.bib | PC | **10** in-window papers verified (8 with complete author lists); authors incomplete for [2] Atos and [4] Meerkat; 3 arXiv-only; prior-work check table added; search limits stated |
-| C3 | Objectives, methodology, flowchart/architecture (5) | docs/methodology.md, architecture.md, figures/*.png | PC | written/generated; describes GPU behaviour that has not been executed |
-| C4 | Results, analysis, graphs, speedup/efficiency, tables (10) | scripts/analyze.py, analyze_cpu.py, omp_scaling.py; results/ | PC | **CPU-only** measurements exist (results/tables/cpu_stage_costs.csv, 2 figures); scripts tested on synthetic data (30 workflow checks); **no GPU results** — BLK (see docs/gpu_blocker.md, docs/experiment_matrix.md) |
-| C5 | Reports, IEEE and Springer (part of 10) | reports/common/paper.tex, abstract.tex, gpu_results.tex (generated), ieee/, springer/ | PC | **complete-format paper, 16 sections, compiles with official IEEEtran (9 pp.) and llncs (17 pp.)**; no undefined refs/citations; GPU sections are explicit NOT EXECUTED statements (blocker, impact, missing evidence); paper declares itself incomplete for RQ1,3–6; llncs identity vs the course's Overleaf template unverified; authors/affiliation placeholders |
-| C6 | Presentation (10) | presentation/ | NC | after results |
-| C7 | Demonstration (10) | notebooks/SkewSwitch_Colab.ipynb, docs/colab_instructions.md | PC | notebook written, **never executed** |
-| C8 | Proof of conference submission (5) | docs/submission_checklist.md | NC | no submission exists |
-| C9 | Proof of acceptance (5) | – | NC | none exists |
+Authoring environment (original snapshot): 1 vCPU, **no GPU**; g++ 13.3 and 12.4; nvcc 12.0 compile-only (sm_75). Executed evidence: `make test_cpu` = 63+37+9+129+30 = **268 checks, 0 failed** (both compilers, `-Wall -Wextra`); `make test_py` = 30 checks; CPU-only benchmark executed (results/raw/cpu_bench_*.csv); mutation checks (3) detect seq/dedupe/partition bugs; all four `.cu` files compile cleanly; `skewswitch info/test/bench` run and refuse gracefully without a GPU; synthetic-fixture run of calibrate/analyze (mechanics only).
 
-## B. Proposal commitments
+## Proposal commitments (P1–P27)
 | ID | Commitment | Files | Status | Evidence / gap |
 |----|-----------|-------|--------|----------------|
 | P1 | CSR base | graph.hpp/.cpp | CV | test_graph_updates |
@@ -41,7 +30,7 @@ Authoring environment: 1 vCPU, **no GPU**; g++ 13.3 and 12.4; nvcc 12.0 compile-
 | P21 | Insert-only and ins/del | generator `insert_fraction` | CPU CV / GPU INV | |
 | P22 | Metrics (throughput, latency p95/p99, selector overhead, accuracy, oracle gap, prediction error, transfer overhead, speedup/efficiency) | bench CSV, analyze.py, omp_scaling.py | PC | implemented; real data pending; **no hardware counters collected** |
 | P23 | Train/eval separation, anti-leakage | main.cpp guard, calibrate.py/analyze.py guards, protocol | INV | guards tested on synthetic fixture (3 refusals demonstrated); real runs pending |
-| P24 | RQ1–RQ6 answered with evidence | experiment_protocol.md, paper Sec. Results | BLK | RQ2 has partial CPU-side evidence (selector host cost); all others pending GPU data (RQ6 also needs a second GPU/graph dataset) |
+| P24 | RQ1–RQ6 answered with evidence | experiment_protocol.md, experiment_matrix.md | BLK | RQ2 has partial CPU-side evidence (selector host cost); all others pending GPU data (RQ6 also needs a second GPU/graph dataset) |
 | P25 | Concurrency/overflow/compaction audit | docs/audit.md | PC | host-level verified; GPU-level pending |
 | P26 | Colab setup/diagnostics | notebook, `skewswitch info` | PC | no-GPU path executed; GPU path pending |
 | P27 | PageRank (optional) | – | NC | optional |
@@ -59,9 +48,7 @@ Authoring environment: 1 vCPU, **no GPU**; g++ 13.3 and 12.4; nvcc 12.0 compile-
 | P19 Workloads (uniform, power-law, hotspot, mixed) | **executed on GPU** | `bench_core.csv` |
 | P21 Insert/delete | correctness on GPU (60%-insert); performance insert-only | evidence.json |
 | P22 Metrics | throughput, stage times, selector overhead, oracle gap (A/B), speedup+CI: **computed from real data** | `docs/results_traceability_v1.md` |
-| P24 RQ1–RQ6 | RQ1, RQ2, RQ5 partial; RQ3, RQ4, RQ6 not established | paper Table “Status of the research questions” |
-| C4 Results | **PC → partial real GPU results (core scope)** | `results/gpu_t4_v1/` |
-| C7 Demo/notebook | executed by the user on Colab for the early snapshot; current-repo notebook not executed | `results/gpu_t4_v1/notebook/` |
+| P24 RQ1–RQ6 | RQ1, RQ2, RQ5 partial; RQ3, RQ4, RQ6 not established | early-snapshot analysis (`docs/evidence_audit.md`) |
 
 ## Update after the full evaluation
-All of P7–P22 and RQ1–RQ5 are now executed on a Tesla T4 (see `docs/experiment_matrix.md`). Still open: RQ6 cross-GPU and real-dataset parts (P24), second GPU type, real-graph loader. C4 (results), C5 (reports with real results), C7 (demo notebook executed by the user) are complete for the single-GPU scope; C6 presentation, C8/C9 (submission, acceptance) not done.
+All of P7–P22 and RQ1–RQ5 are now executed on a Tesla T4 (see `docs/experiment_matrix.md`). Still open: RQ6 cross-GPU and real-dataset parts (P24), second GPU type, real-graph loader. The demo notebook was executed by the user on Colab for the single-GPU scope.

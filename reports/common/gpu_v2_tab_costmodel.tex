@@ -1,6 +1,0 @@
-\begin{table*}[t]\centering\small\caption{Cost model fitted on the training split only: weights of $\widehat T_k=\exp(w_k^\top\phi)$, leave-one-case-out CV error (mean absolute log-time error) and error on the held-out evaluation split.}\label{tab:v2cm}\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrrrr}\toprule
-kernel & 1 & $\ln B$ & $\ln C$ & $\ln\max c_s$ & Gini & $\ln D_s$ & $\ln(1{+}\bar d)$ & CV err [\%] & held-out MAPE [\%] & held-out med. $|\ln|$ err [\%]\\\midrule
-Kernel A & -16.9 & 0.616 & 0.0184 & 0.0155 & -1.13 & -0.335 & 6.72 & 19 & 44 & 11\\
-Kernel B & -23.9 & 0.87 & -0.0171 & 0.0502 & -1.27 & -0.375 & 9.1 & 19 & 53 & 11\\
-Kernel C & -13.6 & 0.605 & -0.0264 & 0.0406 & -0.794 & 0.033 & 4.03 & 13 & 20 & 11\\
-\bottomrule\end{tabular}}\par\smallskip{\footnotesize Source: config/cost\_model.cfg, results/processed/calibration\_report.json, results/tables/cost\_model\_error.csv. The $\ln(1+\bar d)$ weight is not identifiable (feature nearly constant).}\end{table*}

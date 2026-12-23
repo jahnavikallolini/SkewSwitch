@@ -1,5 +1,6 @@
-# Claim-to-evidence audit (final paper)
+# Claim-to-evidence audit
 **S** supported by recorded data (script-reproduced, independently re-computed) · **I** inference, labelled as such · **U** not supported → not claimed.
+Identifiers such as `\vAWins` are legacy macro-style ids of `number` rows in `results/tables/v2_traceability.csv`.
 | # | Claim | Class | Evidence |
 |---|---|---|---|
 | 1 | Kernel A fastest in 708/720 evaluation batches (98.3%); B 9, C 3 | S | `\vAWins`; `v2_oracle_selector.csv` |

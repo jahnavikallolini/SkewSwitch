@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Independent stdlib-only (csv + statistics) re-computation of key numbers of scripts/analyze_v2_eval.py, compared with the generated macros."""
-import csv, re, statistics as st, sys, collections, json
-ROOT = __file__.rsplit("/tests/", 1)[0]; mac = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", open(f"{ROOT}/reports/common/gpu_v2_numbers.tex").read()))
+"""Independent stdlib-only (csv + statistics) re-computation of key numbers of scripts/analyze_v2_eval.py, compared with the `number` rows of results/tables/v2_traceability.csv."""
+import csv, re, statistics as st, sys, collections, json, pathlib
+ROOT = pathlib.Path(__file__).resolve().parent.parent.as_posix()
+def load_numbers(path):
+    """Expected values: the `number` rows (id, value) of a generated traceability CSV. Later rows override earlier ones."""
+    with open(path, encoding="utf8", newline="") as f: return {r["id"].lstrip("\\"): r["value"] for r in csv.DictReader(f) if r["kind"] == "number"}
+mac = load_numbers(f"{ROOT}/results/tables/v2_traceability.csv")
 ok = fail = 0
 def check(c, m):
     global ok, fail
